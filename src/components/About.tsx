@@ -106,7 +106,7 @@ function About({ hideImage = false, triggerAnimation = false }: AboutProps) {
               <strong className="text-[#111111] font-semibold">Universitas Jember</strong> focusing on Artificial Intelligence, Computer Vision, and Data Engineering.
             </p>
             <p className="border-l-2 border-[#FF6A1F] pl-5 text-gray-800 font-medium">
-              As Head of the Practicum Assistant Division at the AI Laboratory, I coordinate 12 technical courses including Machine Learning, Deep Learning, and Data Mining while mentoring students on applied AI builds.
+              As Head of the Practicum Assistant Division at the AI Laboratory, I coordinate 16 technical courses including Machine Learning, Deep Learning, and Data Mining while mentoring students on applied AI builds.
             </p>
           </motion.div>
 
@@ -135,7 +135,7 @@ function About({ hideImage = false, triggerAnimation = false }: AboutProps) {
 
             <div>
               <div className="text-4xl sm:text-5xl font-bold text-[#111111] tracking-tight font-mono">
-                <NumberCounter value={12} suffix="+" />
+                <NumberCounter value={16} />
               </div>
               <div className="text-xs text-gray-500 uppercase tracking-wider font-semibold mt-2">
                 AI Lab Courses Led

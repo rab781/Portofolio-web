@@ -191,7 +191,7 @@ Ini unik untuk Anda, ringan (CSS/SVG, tanpa WebGL), dan langsung mengkomunikasik
 3. ✅ Matikan Preloader, `GradientMesh`, `CustomCursor`, dan hapus `dynamic(ssr:false)` agar HTML awal langsung ter-render.
 4. ✅ Hubungkan `/api/contact` ke layanan email Resend (C1) + honeypot + rate limit (tinggal pasang `RESEND_API_KEY` saat deploy).
 5. ✅ Gunakan gambar WebP ringan (< 30 KB untuk cover konseptual proyek, 109 KB untuk `coffee.webp`).
-6. ✅ Perbaiki label statistik About (Projects, GPA 3.89, 12+ Lab Courses), perbaiki `Skills` tanpa marquee melompat.
+6. ✅ Perbaiki label statistik About (Projects, GPA 3.89, 16 Lab Courses, disamakan dengan CV), perbaiki `Skills` tanpa marquee melompat.
 7. ✅ Sinkronkan urutan menu dengan urutan halaman dan tambahkan Education & Achievements (Universitas Jember Sem 7, Abdidaya Ormawa 2025).
 
 ---
