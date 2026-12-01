@@ -44,27 +44,25 @@
 }
 
 @theme {
-  /* Unified Editorial Palette */
-  --color-brand-black: #0E0E0C;
-  --color-brand-white: #F9FAFB;
-  --color-brand-paper: #F4F1EA;
-  --color-brand-gray: #F3F4F6;
+  /* One flat colour per section; ink is the only text colour on light blocks */
+  --color-ink: #1E2A26;
+  --color-paper: #FFF6E8;
+  --color-tangerine: #FF7A33;
+  --color-leaf: #2FA866;
+  --color-sun: #FFD23F;
+  --color-sky: #5BC0EB;
+  --color-lilac: #C9B6F2;
+  --color-rust: #A83E17;
+}
 
-  /* Primary Accent */
-  --color-accent-orange: #FF6A1F;
-  --color-accent-orange-dark: #EA580C;
-
-  --color-text-primary: #0E0E0C;
-  --color-text-secondary: #52525B;
-
+@theme inline {
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-display: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  --pop-orange: #FF6A1F;
-  --background: #F4F1EA;
-  --foreground: #0E0E0C;
+  --background: #FFF6E8;
+  --foreground: #1E2A26;
 }
 
 body {
@@ -101,26 +99,40 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 @layer components {
-  .section-padding {
-    @apply py-20 px-6 sm:px-12 lg:px-20;
+  /* Page sections: top padding clears the floating navigation on anchor jumps */
+  .section-shell {
+    @apply relative px-6 py-24 sm:px-10 lg:px-16 lg:py-32;
   }
 
-  .container-width {
-    @apply max-w-7xl mx-auto;
+  /* Each block slides over the one before it with a rounded top edge */
+  .section-overlap {
+    @apply -mt-10 rounded-t-[2.5rem];
   }
 
-  .heading-xl {
-    @apply text-4xl sm:text-6xl font-bold tracking-tight leading-[1.08] text-brand-black;
-    font-family: var(--font-heading), sans-serif;
+  .section-inner {
+    @apply mx-auto max-w-7xl;
   }
 
-  .heading-lg {
-    @apply text-3xl sm:text-4xl font-bold tracking-tight text-brand-black mb-6;
-    font-family: var(--font-heading), sans-serif;
+  .section-title {
+    font-size: clamp(2.75rem, 1rem + 5vw, 5rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
   }
 
-  .text-body {
-    @apply text-lg text-text-secondary leading-relaxed;
+  .section-lead {
+    @apply mt-5 max-w-2xl text-lg leading-relaxed sm:text-xl;
+  }
+
+  /* Pill button with a round icon chip on the right */
+  .btn {
+    @apply inline-flex items-center gap-3 rounded-2xl py-2 pl-5 pr-2 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink/50;
+  }
+
+  .btn-icon {
+    @apply grid h-9 w-9 shrink-0 place-items-center rounded-full;
   }
 
   .hero-title {
@@ -177,9 +189,4 @@ h1, h2, h3, h4, h5, h6 {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-.bg-dot-pattern {
-  background-image: radial-gradient(#E5E7EB 1px, transparent 1px);
-  background-size: 24px 24px;
 }

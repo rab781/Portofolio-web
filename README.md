@@ -6,7 +6,7 @@ Personal portfolio website built with **Next.js 15**, **React 19**, **TypeScript
 
 - **Framework:** Next.js 15 (App Router, SSR/SSG)
 - **Language:** TypeScript 5
-- **Styling:** Tailwind CSS 4 (`Space Grotesk`, `Inter`, `JetBrains Mono` via `next/font`)
+- **Styling:** Tailwind CSS 4 (`Bricolage Grotesque`, `Inter`, `JetBrains Mono` via `next/font`)
 - **Email Service:** Resend REST API (`/api/contact`)
 - **Testing:** Jest 30 + React Testing Library
 

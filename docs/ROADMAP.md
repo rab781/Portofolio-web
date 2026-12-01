@@ -1,7 +1,7 @@
 # Roadmap Pengembangan Portofolio — Mohammad Raihan Rabbani
 
-> Dokumen ini hasil audit kode (`src/`, `public/`, `package.json`, `next.config.ts`) per 18 Nov 2026.
-> Status: **Fase 0 (audit + roadmap) selesai. Belum ada kode yang diubah.**
+> Dokumen ini berawal dari audit kode (`src/`, `public/`, `package.json`, `next.config.ts`) per 18 Nov 2026. Bagian 2 menggambarkan kondisi saat audit.
+> Status per 2 Des 2026: **halaman utama sudah ditata ulang dengan arah desain baru (lihat 3.0). Belum dirilis.** Halaman detail proyek masih memakai gaya lama.
 
 ---
 
@@ -22,7 +22,7 @@
 | JS awal halaman utama (gzip) | < 150 KB |
 | Total gambar di atas lipatan | < 300 KB |
 | Lebar uji | 320 px – 2560 px |
-| Zoom uji | 50% – 400% tanpa layout rusak atau scroll horizontal |
+| Zoom | Desktop (mouse, layar mendatar): layout tidak berubah saat zoom. HP/tablet: dinamis, tanpa scroll horizontal |
 | Konten tanpa JS | Teks, link, dan kontak tetap terbaca |
 
 ---
@@ -74,7 +74,17 @@
 
 ---
 
-## 3. Arah Desain (usulan, perlu persetujuan Anda)
+## 3. Arah Desain
+
+### 3.0 Arah yang berlaku (2 Des 2026)
+- **Referensi:** bahasa visual mindmarket.com (blok warna penuh per bagian, judul besar, kartu navigasi melayang, sudut membulat). Ilustrasi, logo, dan teks mereka tidak disalin.
+- **Hero:** berpusat pada teks (nama + satu kalimat) dengan satu karakter SVG orisinal yang akan diganti nanti. Tanpa tombol. Latar oranye dengan lingkaran konsentris, parallax saat scroll, dan gerak mengikuti mouse.
+- **Bagian lain:** About (krem), Experience (hijau), Education (krem), Certifications (biru), Skills (gelap), Selected Work (kartu warna), Contact (kuning, "Let's connect").
+- **Font:** Bricolage Grotesque (judul) dan Inter (isi).
+- **Zoom desktop dikunci** atas permintaan pemilik: ukuran akar mengikuti viewport. Konsekuensinya, pengunjung desktop tidak bisa memperbesar teks lewat zoom (bertentangan dengan WCAG 1.4.4).
+- **Deploy:** ke server sendiri.
+
+> Subbagian 3.1–3.5 di bawah adalah **usulan awal** dan sudah digantikan oleh 3.0.
 
 ### 3.1 Referensi Awwwards
 Daftar referensi yang sudah saya verifikasi ada di **[`docs/REFERENCES.md`](./REFERENCES.md)**. Silakan cek satu per satu dan pilih 2–3 yang Anda suka; pilihan itu akan menentukan arah visual final.
@@ -127,7 +137,7 @@ Ini unik untuk Anda, ringan (CSS/SVG, tanpa WebGL), dan langsung mengkomunikasik
 **Keputusan yang sudah diambil (18–30 Nov 2026):**
 - [x] Tujuan utama: **magang / mencari kerja (posisi target: AI Engineer)**. CTA utama: *Unduh CV*, *View Selected Work*, dan *Hubungi saya*. Fokus konten: proyek AI/CV, metrik, dan pengalaman organisasi.
 - [x] Bahasa: **Indonesia + Inggris** (toggle — dijadwalkan pada fase berikutnya; konten utama sementara bahasa Inggris).
-- [x] Foto profesional **ditunda**. Sementara tetap memakai ilustrasi kartun di hero & slot foto (`MagneticPortrait`) di About supaya mudah diganti nanti.
+- [x] Foto profesional **ditunda**. Hero memakai karakter SVG (`HeroScene`) dan About memakai ilustrasi kartun di slot foto (`MagneticPortrait`), keduanya mudah diganti nanti.
 - [x] Link terkonfirmasi: GitHub `github.com/rab781`, LinkedIn `linkedin.com/in/mohammadraihanrabbani/`, Email `raihanrabbani199@gmail.com` (typo sudah diperbaiki), Instagram `rrab.1`. Nomor WA/telepon dihapus dari halaman kontak demi privasi.
 - [x] Referensi desain dipilih: **#1 Artem Shcherban, #2 Brandon Yasin, #6 Sean Currlin** (lihat `docs/REFERENCES.md`).
 - [x] Seleksi proyek: lihat **`docs/PROJECT_SELECTION.md`**. Tier A: Deteksi-Daun-kopi, Project-Comvis, SIMT-Kompetisi-Explorer, Auto-Clip, RabTradebot.
@@ -136,8 +146,8 @@ Ini unik untuk Anda, ringan (CSS/SVG, tanpa WebGL), dan langsung mengkomunikasik
 
 **Masih butuh input (untuk tahap rilis/demo):**
 - [ ] Kumpulkan screenshot asli / bukti deployment proyek (saat ini memakai ilustrasi konseptual WebP sementara) serta demo Hugging Face Spaces untuk Deteksi-Daun-kopi.
-- [ ] Perbarui file `public/CV - Mohammad Raihan Rabbani.pdf` dengan CV 2-halaman terbaru (tanpa nomor HP jika diinginkan) agar sinkron dengan website.
-- [ ] Buat akun Vercel dan Resend (`RESEND_API_KEY`) untuk aktivasi live deployment & pengiriman email.
+- [ ] Rapikan `public/CV - Mohammad Raihan Rabbani.pdf`: masih memuat nomor HP serta teks "Start Date Missing" dan "Issue Date Missing". Data situs sudah mengikuti CV (16 mata praktikum, BEM sejak Des 2025).
+- [ ] Buat akun Resend (`RESEND_API_KEY`) untuk pengiriman email dan tentukan domain server.
 
 ### Fase 2 — Fondasi Teknis dan Pembersihan (±1–2 hari)
 - [x] Pilih satu package manager (`npm` / `package-lock.json`), ganti nama paket (`portofolio-web`), perbarui `README.md` & `.env.example`.
@@ -148,15 +158,18 @@ Ini unik untuk Anda, ringan (CSS/SVG, tanpa WebGL), dan langsung mengkomunikasik
 - [x] Siapkan CI ringan (`.github/workflows/ci.yml`): `lint`, `typecheck`, `test`, `build` pada setiap PR.
 
 ### Fase 3 — Desain dan Bangun Ulang Halaman (±4–6 hari)
-- [x] Hero baru (tanpa `fixed` + hitungan `vh`; gunakan `min-height: 100svh`, motif bounding-box, status magang, dan tombol Download CV).
+- [x] Hero baru (tanpa `fixed` + hitungan `vh`; `min-height: 100svh`; nama, satu kalimat termasuk status magang, dan satu karakter). Akses CV lewat tombol Resume di navigasi desktop dan tombol di About.
 - [x] Navigasi baru (urutan menu = urutan halaman, menu mobile responsif yang dapat diakses keyboard).
 - [x] Selected Work: indeks proyek + halaman detail case study (`Next Case Study` + label ilustrasi konseptual).
 - [x] About (statistik nyata, tanpa spacer kosong), Skills (grid kategorikal tanpa marquee), Experience, Education & Achievements, Contact/Footer.
 - [x] Hapus komponen lama yang tidak dipakai (`GradientMesh`, `GeometricShards`, `CustomCursor`, `Preloader`, `DecryptedText`, `CircularBadge`, `ScrollLine`, `useScrollAnimation`, `bezier`), dan perbarui tes.
-- [ ] Uji visual lintas breakpoint (320–2560 px) & zoom (50%–400%) di browser nyata.
+- [x] Tata ulang About sampai Contact mengikuti arah 3.0; konten terbaca tanpa JavaScript.
+- [ ] Uji visual lintas breakpoint (320–2560 px) & zoom (50%–400%) di browser nyata. Simulasi ukuran viewport sudah dicek; zoom Ctrl +/- sungguhan dan perangkat asli belum.
 - [x] Pastikan tinggi tidak dipatok px (hapus `h-[500px]`), gunakan `min-h`, `aspect-ratio`, `clamp()`, dan `@media (prefers-reduced-motion: reduce)`.
 
 ### Fase 4 — Gerak dan Interaksi (±2–3 hari)
+> Hero sudah punya parallax scroll dan gerak mengikuti mouse (framer-motion). Daftar di bawah disusun untuk arah lama dan perlu ditinjau ulang.
+
 - [ ] Intro hero (bounding-box memindai nama), reveal judul per kata dengan teks yang tetap bisa diakses.
 - [ ] Hover preview pada indeks proyek (desktop), tap state yang jelas di HP.
 - [ ] Lenis + ScrollTrigger terhubung benar dan dibersihkan saat unmount; nonaktif untuk touch dan reduced-motion.
@@ -164,7 +177,7 @@ Ini unik untuk Anda, ringan (CSS/SVG, tanpa WebGL), dan langsung mengkomunikasik
 
 ### Fase 5 — Performa, Aksesibilitas, SEO (±2 hari)
 - [ ] Audit Lighthouse (mobile) dan perbaiki sampai mencapai target.
-- [ ] Analisis bundle (`@next/bundle-analyzer`), buang `framer-motion` jika sudah tidak dipakai.
+- [ ] Analisis bundle (`@next/bundle-analyzer`), buang `framer-motion` jika sudah tidak dipakai. JS awal menurut `next build` (2 Des 2026): 162 KB.
 - [x] `next/image` dengan `sizes`, `priority` hanya untuk gambar hero, lazy untuk sisanya.
 - [ ] A11y: kontras ≥ 4,5:1, fokus terlihat, struktur heading, label form, skip link, uji keyboard dan screen reader (verifikasi penuh di browser).
 - [x] SEO: metadata per halaman, `opengraph-image.tsx`, `sitemap.ts`, `robots.ts`, JSON-LD `Person`.
@@ -175,7 +188,7 @@ Ini unik untuk Anda, ringan (CSS/SVG, tanpa WebGL), dan langsung mengkomunikasik
 - [x] Form kontak mengirim email sungguhan via Resend REST API + validasi server + proteksi spam (honeypot + rate-limit per IP). API key lewat environment variable (`RESEND_API_KEY`).
 - [x] Tombol email langsung + copy; nomor telepon mentah sudah dihapus dari halaman kontak.
 - [ ] Uji lintas browser (Chrome, Safari iOS, Firefox, Samsung Internet) dan perangkat nyata.
-- [ ] Deploy (Vercel), isi `RESEND_API_KEY` di environment Vercel, domain kustom bila ada, verifikasi OG preview di WhatsApp/LinkedIn.
+- [ ] Deploy ke server sendiri (Docker): teruskan `RESEND_API_KEY` ke container (`docker-compose.yml` belum melakukannya), kecualikan `.env*` di `.dockerignore`, set `NEXT_PUBLIC_SITE_URL` saat build, lalu verifikasi OG preview di WhatsApp/LinkedIn.
 
 ### Fase 7 — Perawatan Berkelanjutan (opsional)
 - [ ] Section "Notes/Blog" singkat (tulisan teknis tentang proyek, SEO jangka panjang).
@@ -201,7 +214,8 @@ Ini unik untuk Anda, ringan (CSS/SVG, tanpa WebGL), dan langsung mengkomunikasik
 | Item | Catatan |
 |---|---|
 | Ketersediaan bukti proyek | Screenshot deploy asli belum tersedia; sementara memakai ilustrasi konseptual berlabel jelas. Segera ganti dengan screenshot asli setelah proyek di-deploy. |
-| Foto vs ilustrasi | Ilustrasi kartun tetap dipakai di hero; slot `MagneticPortrait` di About siap diganti foto profesional nanti. |
+| Foto vs ilustrasi | Karakter hero (SVG) dan ilustrasi di About bergaya berbeda; ganti keduanya dengan satu karya atau foto yang konsisten. |
+| Zoom desktop | Layout dikunci, sehingga teks tidak bisa diperbesar lewat zoom. Kompromi yang mungkin: kunci hanya sampai 150%. |
 | Bahasa | Konten saat ini berbahasa Inggris; toggle ID + EN dapat ditambahkan pada iterasi berikutnya. |
 | Scope gerak | Efek berat (`GradientMesh`, `Preloader`, `CustomCursor`, marquee) sudah dihapus dan `prefers-reduced-motion` dihormati. |
 | Kebijakan privasi | Nomor HP sudah dihapus dari halaman kontak; jangan lupa hapus juga jika ada di versi PDF CV yang diunggah ke `public/`. |
@@ -210,6 +224,7 @@ Ini unik untuk Anda, ringan (CSS/SVG, tanpa WebGL), dan langsung mengkomunikasik
 
 ## 7. Langkah Berikutnya
 
-1. Pasang `RESEND_API_KEY` di `.env.local` / Vercel Environment Variables dan deploy ke **Vercel**.
-2. Ganti file `public/CV - Mohammad Raihan Rabbani.pdf` dengan versi terbaru (2 halaman) dan ganti cover proyek konseptual setelah proyek di-deploy.
-3. Opsional: lanjut ke Fase 4/5 (toggle ID/EN, audit Lighthouse di browser nyata, Hugging Face Space untuk Deteksi-Daun-kopi).
+1. Tata ulang halaman detail proyek (`/projects/[slug]`) dengan gaya 3.0.
+2. Deploy ke server sendiri dan pasang `RESEND_API_KEY` (lihat Fase 6).
+3. Rapikan PDF CV dan ganti cover proyek konseptual dengan screenshot asli setelah proyek di-deploy.
+4. Opsional: lanjut ke Fase 4/5 (toggle ID/EN, audit Lighthouse di browser nyata, Hugging Face Space untuk Deteksi-Daun-kopi).

@@ -105,7 +105,7 @@ export default function HeroClient({ children }: HeroClientProps) {
             focusable="false"
           >
             <path d="M0 56C180 4 330 6 520 42C700 76 850 78 1030 38C1190 4 1320 10 1440 40V120H0Z" fill="#2FA866" />
-            <path d="M0 96C220 56 420 60 640 88C860 114 1100 112 1440 72V120H0Z" fill="#FFFFFF" />
+            <path d="M0 96C220 56 420 60 640 88C860 114 1100 112 1440 72V120H0Z" fill="#FFF6E8" />
           </svg>
         </section>
 

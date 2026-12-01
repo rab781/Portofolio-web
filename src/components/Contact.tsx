@@ -1,7 +1,18 @@
 "use client";
 
 import React, { useState, memo, useEffect, useRef } from "react";
-import { Mail, MapPin, ArrowRight, CheckCircle, Loader2, Copy, Check, AlertCircle, ArrowUpRight } from "lucide-react";
+import { ArrowRight, CheckCircle, Loader2, Copy, Check, AlertCircle, ArrowUpRight } from "lucide-react";
+
+const FIELD_CLASS =
+  "w-full rounded-xl border-2 border-ink/20 bg-white px-4 py-3 text-ink placeholder:text-ink/65 transition-colors focus-visible:border-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink/20";
+
+const LABEL_CLASS = "mb-2 block text-sm font-bold";
+
+const socialLinks = [
+  { name: "LinkedIn", href: "https://www.linkedin.com/in/mohammadraihanrabbani/" },
+  { name: "GitHub", href: "https://github.com/rab781" },
+  { name: "Instagram", href: "https://www.instagram.com/rrab.1/" },
+];
 
 function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -113,57 +124,62 @@ function Contact() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-6 sm:px-12 py-20">
-      <div className="grid lg:grid-cols-2 gap-16">
+    <section className="section-inner">
+      <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
         {/* Contact Info */}
-        <div className="min-w-0 space-y-12">
-          <div>
-            <h2 className="text-sm font-bold tracking-widest text-gray-400 uppercase mb-4">Contact</h2>
-            <h3 className="heading-lg text-white mb-6">Let&apos;s start a conversation.</h3>
-            <p className="text-lg text-gray-300 leading-relaxed max-w-md">
-              Open for AI Engineer internship opportunities, Computer Vision collaborations, or data engineering projects.
-            </p>
-          </div>
+        <div className="min-w-0 lg:col-span-6">
+          <h2 className="text-[length:clamp(4rem,1.5rem+8vw,8.5rem)] font-extrabold leading-[0.88] tracking-[-0.035em]">
+            <span className="block">Let&apos;s</span>{" "}
+            <span className="block">connect</span>
+          </h2>
+          {/* Wave that echoes the ground line under the hero */}
+          <svg
+            viewBox="0 0 320 24"
+            preserveAspectRatio="none"
+            className="mt-3 h-5 w-[15rem] sm:h-6 sm:w-[24rem]"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M6 16C46 2 86 2 126 12s80 10 120-2c26-8 52-6 68 2" stroke="#2FA866" strokeWidth="10" strokeLinecap="round" fill="none" />
+          </svg>
+          <p className="section-lead">
+            Open for AI Engineer internship opportunities, Computer Vision collaborations, or data engineering projects.
+          </p>
 
-          <div className="space-y-8">
-            <div className="flex items-start">
-              <Mail className="w-6 h-6 text-[#FF6A1F] mt-1 mr-4" aria-hidden="true" />
-              <div className="min-w-0">
-                <div className="text-sm text-gray-400 uppercase tracking-wide">Email</div>
-                <div className="flex items-center gap-3">
-                  <a href="mailto:raihanrabbani199@gmail.com" className="min-w-0 break-all text-base sm:text-xl font-medium text-white hover:text-gray-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239] rounded-lg px-1 -mx-1">
-                    raihanrabbani199@gmail.com
-                  </a>
-                  <button
-                    type="button"
-                    onClick={handleCopy}
-                    aria-label="Copy email address"
-                    className="text-gray-400 hover:text-white transition-colors p-1 rounded-md hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239]"
-                    title="Copy to clipboard"
-                  >
-                    {copied ? <Check className="w-5 h-5 text-green-400" aria-hidden="true" /> : <Copy className="w-5 h-5" aria-hidden="true" />}
-                  </button>
-                  <span className="sr-only" aria-live="polite">
-                    {copied ? "Email copied to clipboard" : ""}
-                  </span>
-                </div>
-              </div>
+          <dl className="mt-12 space-y-8">
+            <div>
+              <dt className="font-semibold">Email</dt>
+              <dd className="mt-1 flex items-center gap-3">
+                <a href="mailto:raihanrabbani199@gmail.com" className="min-w-0 rounded-lg font-display text-xl font-extrabold underline decoration-2 underline-offset-4 [overflow-wrap:anywhere] hover:decoration-4 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink sm:text-3xl">
+                  {/* Narrow screens wrap before the @ instead of mid-word */}
+                  raihanrabbani199<wbr />@gmail.com
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  aria-label="Copy email address"
+                  className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-paper transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink"
+                  title="Copy to clipboard"
+                >
+                  {copied ? <Check className="h-5 w-5" aria-hidden="true" /> : <Copy className="h-5 w-5" aria-hidden="true" />}
+                </button>
+                <span className="sr-only" aria-live="polite">
+                  {copied ? "Email copied to clipboard" : ""}
+                </span>
+              </dd>
             </div>
 
-            <div className="flex items-start">
-              <MapPin className="w-6 h-6 text-[#FF6A1F] mt-1 mr-4" aria-hidden="true" />
-              <div>
-                <div className="text-sm text-gray-400 uppercase tracking-wide">Location</div>
-                <div className="text-xl font-medium text-white">
-                  Jember / Bondowoso, Indonesia
-                </div>
-              </div>
+            <div>
+              <dt className="font-semibold">Location</dt>
+              <dd className="mt-1 font-display text-xl font-extrabold sm:text-3xl">
+                Jember / Bondowoso, Indonesia
+              </dd>
             </div>
-          </div>
+          </dl>
         </div>
 
-        {/* Clean Form */}
-        <div className="min-w-0 bg-white rounded-2xl p-6 sm:p-8 md:p-12 text-[#111111]">
+        {/* Form */}
+        <div className="min-w-0 self-start rounded-[2rem] bg-paper p-6 sm:p-10 lg:col-span-6">
           <form ref={formRef} onSubmit={handleSubmit} onKeyDown={handleKeyDown} className="space-y-6">
             {/* Honeypot field for spam protection */}
             <div className="sr-only" aria-hidden="true">
@@ -177,10 +193,10 @@ function Contact() {
               />
             </div>
 
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid gap-6 md:grid-cols-2">
               <div>
-                <label htmlFor="name" className="block text-sm font-bold text-gray-700 mb-2">
-                  Name <span className="text-red-500" aria-hidden="true">*</span>
+                <label htmlFor="name" className={LABEL_CLASS}>
+                  Name <span className="text-rust" aria-hidden="true">*</span>
                 </label>
                 <input
                   type="text"
@@ -190,13 +206,13 @@ function Contact() {
                   required
                   aria-required="true"
                   maxLength={100}
-                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black transition-all"
+                  className={FIELD_CLASS}
                   placeholder="John Doe"
                 />
               </div>
               <div>
-                <label htmlFor="email" className="block text-sm font-bold text-gray-700 mb-2">
-                  Email <span className="text-red-500" aria-hidden="true">*</span>
+                <label htmlFor="email" className={LABEL_CLASS}>
+                  Email <span className="text-rust" aria-hidden="true">*</span>
                 </label>
                 <input
                   type="email"
@@ -206,15 +222,15 @@ function Contact() {
                   required
                   aria-required="true"
                   maxLength={255}
-                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black transition-all"
+                  className={FIELD_CLASS}
                   placeholder="john@example.com"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="subject" className="block text-sm font-bold text-gray-700 mb-2">
-                Subject <span className="text-red-500" aria-hidden="true">*</span>
+              <label htmlFor="subject" className={LABEL_CLASS}>
+                Subject <span className="text-rust" aria-hidden="true">*</span>
               </label>
               <input
                 type="text"
@@ -223,7 +239,7 @@ function Contact() {
                 required
                 aria-required="true"
                 maxLength={200}
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black transition-all"
+                className={FIELD_CLASS}
                 placeholder="AI Engineer Internship Inquiry"
               />
             </div>
@@ -235,37 +251,38 @@ function Contact() {
               disabled={isSubmitting}
               aria-keyshortcuts={`${modifierKey === '⌘' ? 'Meta' : 'Control'}+Enter`}
               aria-describedby="submit-shortcut-hint"
-              className={`w-full bg-[#111111] text-white px-8 py-4 rounded-lg font-bold hover:bg-black transition-all flex items-center justify-center group relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239] focus-visible:ring-offset-2 ${isSubmitting ? 'opacity-70 cursor-not-allowed' : ''}`}
+              className={`btn group w-full justify-between bg-ink py-3 pl-6 pr-3 text-paper hover:bg-black ${isSubmitting ? 'cursor-not-allowed opacity-70' : ''}`}
             >
-              <div className="flex items-center justify-center">
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="mr-2 h-5 w-5 animate-spin" aria-hidden="true" />
-                    Sending...
-                  </>
-                ) : (
-                  <>
-                    Send Message
-                    <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
-
+              {isSubmitting ? (
+                <span className="flex min-h-9 items-center">
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin" aria-hidden="true" />
+                  Sending...
+                </span>
+              ) : (
+                <>
+                  <span>Send message</span>
+                  <span className="flex items-center gap-3">
                     {/* Keyboard Shortcut Hint */}
-                    <div id="submit-shortcut-hint" className="hidden sm:flex items-center ml-3 px-2 py-0.5 rounded text-[0.625rem] font-medium bg-white/10 text-white/80 border border-white/20 transition-opacity opacity-0 group-hover:opacity-100 absolute right-6" aria-hidden="true">
+                    <span id="submit-shortcut-hint" className="hidden items-center rounded border border-paper/30 px-2 py-0.5 text-xs font-medium opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 sm:flex" aria-hidden="true">
                       <span>{modifierKey}</span>
                       <span className="mx-0.5">+</span>
                       <span>Enter</span>
-                    </div>
-                  </>
-                )}
-              </div>
+                    </span>
+                    <span className="btn-icon bg-sun text-ink">
+                      <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    </span>
+                  </span>
+                </>
+              )}
             </button>
 
             {submitStatus === 'success' && (
               <div
                 role="status"
                 aria-live="polite"
-                className="mt-4 p-4 bg-green-50 text-green-800 rounded-lg flex items-center animate-in fade-in slide-in-from-bottom-2 border border-green-100"
+                className="mt-4 flex items-center rounded-xl bg-leaf p-4 font-semibold"
               >
-                <CheckCircle className="w-5 h-5 mr-2 shrink-0" />
+                <CheckCircle className="mr-2 h-5 w-5 shrink-0" aria-hidden="true" />
                 <span>Message sent successfully! I&apos;ll get back to you soon.</span>
               </div>
             )}
@@ -274,16 +291,16 @@ function Contact() {
               <div
                 role="alert"
                 aria-live="assertive"
-                className="mt-4 p-4 bg-red-50 text-red-800 rounded-lg flex items-start animate-in fade-in slide-in-from-bottom-2 border border-red-100"
+                className="mt-4 flex items-start rounded-xl border-2 border-rust bg-white p-4"
               >
-                <AlertCircle className="w-5 h-5 mr-3 shrink-0 mt-0.5" />
-                <div className="flex flex-col">
+                <AlertCircle className="mr-3 mt-0.5 h-5 w-5 shrink-0 text-rust" aria-hidden="true" />
+                <div className="flex min-w-0 flex-col">
                   <span className="font-semibold">
                     {errorMessage || 'Something went wrong.'}
                   </span>
-                  <span className="text-sm mt-1">
+                  <span className="mt-1 text-sm">
                     Please try again or email me directly at{' '}
-                    <a href="mailto:raihanrabbani199@gmail.com" className="font-bold underline hover:text-red-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-sm">
+                    <a href="mailto:raihanrabbani199@gmail.com" className="break-all rounded-sm font-bold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
                       raihanrabbani199@gmail.com
                     </a>
                   </span>
@@ -294,52 +311,29 @@ function Contact() {
         </div>
       </div>
 
-      {/* Footer in Contact Section */}
-      <div className="pt-20 mt-8 border-t border-gray-800 text-center md:text-left flex flex-col md:flex-row justify-between items-center text-gray-400 text-sm">
+      {/* Footer: the extra padding keeps links clear of the scroll-to-top button */}
+      <footer className="mt-20 flex flex-col items-center justify-between gap-4 border-t-2 border-ink/20 pb-14 pt-8 text-center text-sm font-semibold md:flex-row md:pb-0 md:pr-14 md:text-left">
         <p>© 2026 Mohammad Raihan Rabbani. All rights reserved.</p>
-        <div className="flex space-x-6 mt-4 md:mt-0">
-          <a
-            href="https://www.linkedin.com/in/mohammadraihanrabbani/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Visit my LinkedIn profile (opens in a new tab)"
-            className="inline-flex items-center gap-1 group hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239] rounded-sm px-1 -mx-1"
-          >
-            <span>LinkedIn</span>
-            <ArrowUpRight
-              className="w-3.5 h-3.5 opacity-70 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
-              aria-hidden="true"
-            />
-          </a>
-          <a
-            href="https://github.com/rab781"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Visit my GitHub profile (opens in a new tab)"
-            className="inline-flex items-center gap-1 group hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239] rounded-sm px-1 -mx-1"
-          >
-            <span>GitHub</span>
-            <ArrowUpRight
-              className="w-3.5 h-3.5 opacity-70 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
-              aria-hidden="true"
-            />
-          </a>
-          <a
-            href="https://www.instagram.com/rrab.1/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Visit my Instagram profile (opens in a new tab)"
-            className="inline-flex items-center gap-1 group hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239] rounded-sm px-1 -mx-1"
-          >
-            <span>Instagram</span>
-            <ArrowUpRight
-              className="w-3.5 h-3.5 opacity-70 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
-              aria-hidden="true"
-            />
-          </a>
+        <div className="flex gap-6">
+          {socialLinks.map((link) => (
+            <a
+              key={link.name}
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Visit my ${link.name} profile (opens in a new tab)`}
+              className="group -mx-1 inline-flex items-center gap-1 rounded-sm px-1 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+            >
+              <span>{link.name}</span>
+              <ArrowUpRight
+                className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </a>
+          ))}
         </div>
-      </div>
-    </div>
+      </footer>
+    </section>
   );
 }
 
@@ -353,11 +347,11 @@ const TextareaWithCounter = memo(React.forwardRef<{ resetCount: () => void }>((p
 
   return (
     <div>
-      <div className="flex justify-between items-end mb-2">
-        <label htmlFor="message" className="block text-sm font-bold text-gray-700">
-          Message <span className="text-red-500" aria-hidden="true">*</span>
+      <div className="mb-2 flex items-end justify-between">
+        <label htmlFor="message" className="block text-sm font-bold">
+          Message <span className="text-rust" aria-hidden="true">*</span>
         </label>
-        <span className={`text-xs ${messageLength > 4800 ? 'text-red-500' : 'text-gray-400'}`} aria-live="polite">
+        <span className={`text-xs ${messageLength > 4800 ? 'font-bold text-rust' : 'text-ink/70'}`} aria-live="polite">
           {messageLength}/5000
         </span>
       </div>
@@ -369,7 +363,7 @@ const TextareaWithCounter = memo(React.forwardRef<{ resetCount: () => void }>((p
         maxLength={5000}
         onChange={(e) => setMessageLength(e.target.value.length)}
         rows={4}
-        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black transition-all resize-none"
+        className={`${FIELD_CLASS} resize-none`}
         placeholder="Tell me about your project or internship role..."
       />
     </div>

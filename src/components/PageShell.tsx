@@ -9,60 +9,38 @@ import Education from "@/components/Education";
 
 // Server component: renders all portfolio content directly into SSR/SSG HTML
 // so text, links, and contact details are immediately available without JS blocking.
+// Each wrapper owns its section colour; the components only lay out content.
 export default function PageShell() {
   return (
     <HeroClient>
       <div className="relative z-20">
-        {/* About */}
-        <div
-          id="about"
-          className="section-padding bg-white border-t border-gray-200/70 relative overflow-hidden"
-        >
-          <About hideImage={false} />
+        {/* About: no rounded edge, the hero wave hands over to it */}
+        <div id="about" className="section-shell bg-paper">
+          <About />
         </div>
 
-        {/* Experience & Leadership */}
-        <div
-          id="experience"
-          className="section-padding bg-[#F9FAFB] relative border-t border-gray-200/70"
-        >
+        <div id="experience" className="section-shell section-overlap bg-leaf">
           <Experience />
         </div>
 
-        {/* Education & Achievements */}
-        <div
-          id="education"
-          className="section-padding bg-white relative border-t border-gray-200/70"
-        >
+        <div id="education" className="section-shell section-overlap bg-paper">
           <Education />
         </div>
 
-        {/* Certificates carousel */}
-        <div
-          id="certificates"
-          className="section-padding bg-[#F9FAFB] relative border-t border-gray-200/70"
-        >
+        <div id="certificates" className="section-shell section-overlap bg-sky">
           <Certificates />
         </div>
 
-        {/* Skills */}
-        <div
-          id="skills"
-          className="section-padding bg-white border-t border-gray-200/70"
-        >
+        <div id="skills" className="section-shell section-overlap bg-ink text-paper">
           <Skills />
         </div>
 
-        {/* Projects */}
-        <div
-          id="projects"
-          className="section-padding bg-[#F4F1EA] border-t border-gray-200/70"
-        >
+        <div id="projects" className="section-shell section-overlap bg-paper">
           <Projects />
         </div>
 
-        {/* Contact */}
-        <div id="contact" className="bg-[#0E0E0C] text-white">
+        {/* Contact closes the page, so it needs less bottom padding */}
+        <div id="contact" className="section-shell section-overlap bg-sun !pb-10">
           <Contact />
         </div>
       </div>
