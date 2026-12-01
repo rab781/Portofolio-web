@@ -1,63 +1,68 @@
-'use client';
-
-import { useRef } from "react";
-import dynamic from "next/dynamic";
+import HeroClient from "@/components/HeroClient";
 import About from "@/components/About";
 import Skills from "@/components/Skills";
 import Projects from "@/components/Projects";
 import Contact from "@/components/Contact";
 import Experience from "@/components/Experience";
 import Certificates from "@/components/Certificates";
+import Education from "@/components/Education";
 
-// Only HeroClient (scroll logic, framer-motion, preloader) is a client boundary.
-// All content sections are rendered server-side and passed as children.
-const HeroClient = dynamic(() => import("@/components/HeroClient"), {
-  ssr: false,
-  loading: () => (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-white" />
-  ),
-});
-
+// Server component: renders all portfolio content directly into SSR/SSG HTML
+// so text, links, and contact details are immediately available without JS blocking.
 export default function PageShell() {
-  const aboutRef = useRef<HTMLDivElement>(null);
-
   return (
-    <HeroClient aboutRef={aboutRef}>
+    <HeroClient>
       <div className="relative z-20">
+        {/* About */}
         <div
-          ref={aboutRef}
           id="about"
-          className="section-padding bg-white bg-dot-pattern border-t border-gray-100 rounded-t-[40px] pt-32 relative overflow-hidden"
+          className="section-padding bg-white border-t border-gray-200/70 relative overflow-hidden"
         >
-          {/* Decorative Gradient Blob */}
-          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[#FEEE91] rounded-full filter blur-3xl opacity-30 -translate-y-1/2 translate-x-1/4 pointer-events-none" />
-          <About hideImage={true} />
+          <About hideImage={false} />
         </div>
 
+        {/* Experience & Leadership */}
         <div
           id="experience"
-          className="section-padding bg-white bg-dot-pattern relative border-t border-gray-100"
+          className="section-padding bg-[#F9FAFB] relative border-t border-gray-200/70"
         >
-          <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-white to-transparent z-10" />
           <Experience />
         </div>
 
+        {/* Education & Achievements */}
+        <div
+          id="education"
+          className="section-padding bg-white relative border-t border-gray-200/70"
+        >
+          <Education />
+        </div>
+
+        {/* Certificates carousel */}
         <div
           id="certificates"
-          className="section-padding bg-[#F9FAFB] relative border-t border-gray-100"
+          className="section-padding bg-[#F9FAFB] relative border-t border-gray-200/70"
         >
           <Certificates />
         </div>
 
-        <div id="skills" className="section-padding bg-[#F9FAFB]">
+        {/* Skills */}
+        <div
+          id="skills"
+          className="section-padding bg-white border-t border-gray-200/70"
+        >
           <Skills />
         </div>
 
-        <div id="projects" className="section-padding bg-white">
+        {/* Projects */}
+        <div
+          id="projects"
+          className="section-padding bg-[#F4F1EA] border-t border-gray-200/70"
+        >
           <Projects />
         </div>
 
-        <div id="contact" className="bg-[#111111] text-white">
+        {/* Contact */}
+        <div id="contact" className="bg-[#0E0E0C] text-white">
           <Contact />
         </div>
       </div>

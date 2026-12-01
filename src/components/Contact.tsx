@@ -1,15 +1,15 @@
 "use client";
 
 import React, { useState, memo, useEffect, useRef } from "react";
-import { Mail, Phone, MapPin, ArrowRight, CheckCircle, Loader2, Copy, Check, AlertCircle, ArrowUpRight } from "lucide-react";
+import { Mail, MapPin, ArrowRight, CheckCircle, Loader2, Copy, Check, AlertCircle, ArrowUpRight } from "lucide-react";
 
 function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [errorMessage, setErrorMessage] = useState<string>('');
   const [copied, setCopied] = useState(false);
   const [modifierKey, setModifierKey] = useState('Ctrl');
   const [isMac, setIsMac] = useState(false);
-  // messageLength is now handled by TextareaWithCounter
   const textareaRef = useRef<{ resetCount: () => void }>(null);
   const timeoutRef = useRef<NodeJS.Timeout>(null);
   const isMounted = useRef(false);
@@ -18,7 +18,6 @@ function Contact() {
   useEffect(() => {
     isMounted.current = true;
 
-    // Detect OS for keyboard shortcut hint and behavior
     let detectedIsMac = false;
     if (typeof navigator !== 'undefined') {
       detectedIsMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
@@ -35,7 +34,7 @@ function Contact() {
   }, []);
 
   const handleCopy = () => {
-    navigator.clipboard.writeText("raihanrabani199@gmail.com");
+    navigator.clipboard.writeText("raihanrabbani199@gmail.com");
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -44,18 +43,19 @@ function Contact() {
     e.preventDefault();
     setIsSubmitting(true);
     setSubmitStatus('idle');
+    setErrorMessage('');
 
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
     }
 
-    // ⚡ Bolt: Use native FormData instead of controlled state to prevent re-renders on every keystroke
     const formData = new FormData(e.currentTarget);
     const data = {
       name: formData.get("name"),
       email: formData.get("email"),
       subject: formData.get("subject"),
       message: formData.get("message"),
+      website: formData.get("website"),
     };
 
     try {
@@ -76,6 +76,14 @@ function Contact() {
         }
         setSubmitStatus('success');
       } else {
+        try {
+          const payload = await response.json();
+          if (payload?.error && typeof payload.error === 'string') {
+            setErrorMessage(payload.error);
+          }
+        } catch {
+          // Ignore invalid JSON error bodies
+        }
         setSubmitStatus('error');
       }
     } catch (error) {
@@ -85,7 +93,6 @@ function Contact() {
     } finally {
       if (isMounted.current) {
         setIsSubmitting(false);
-        // Reset status after 5 seconds
         timeoutRef.current = setTimeout(() => {
           if (isMounted.current) {
             setSubmitStatus('idle');
@@ -111,21 +118,21 @@ function Contact() {
         {/* Contact Info */}
         <div className="space-y-12">
           <div>
-            <h2 className="text-sm font-bold tracking-widest text-gray-500 uppercase mb-4">Contact</h2>
+            <h2 className="text-sm font-bold tracking-widest text-gray-400 uppercase mb-4">Contact</h2>
             <h3 className="heading-lg text-white mb-6">Let&apos;s start a conversation.</h3>
-            <p className="text-lg text-gray-400 leading-relaxed max-w-md">
-              Whether you&apos;re looking for a data strategy, AI implementation, or just want to connect, I&apos;m here.
+            <p className="text-lg text-gray-300 leading-relaxed max-w-md">
+              Open for AI Engineer internship opportunities, Computer Vision collaborations, or data engineering projects.
             </p>
           </div>
 
           <div className="space-y-8">
             <div className="flex items-start">
-              <Mail className="w-6 h-6 text-white mt-1 mr-4" />
+              <Mail className="w-6 h-6 text-[#FF6A1F] mt-1 mr-4" aria-hidden="true" />
               <div>
-                <div className="text-sm text-gray-500 uppercase tracking-wide">Email</div>
+                <div className="text-sm text-gray-400 uppercase tracking-wide">Email</div>
                 <div className="flex items-center gap-3">
-                  <a href="mailto:raihanrabani199@gmail.com" className="text-xl font-medium text-white hover:text-gray-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239] rounded-lg px-1 -mx-1">
-                    raihanrabani199@gmail.com
+                  <a href="mailto:raihanrabbani199@gmail.com" className="text-xl font-medium text-white hover:text-gray-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239] rounded-lg px-1 -mx-1">
+                    raihanrabbani199@gmail.com
                   </a>
                   <button
                     type="button"
@@ -144,21 +151,11 @@ function Contact() {
             </div>
 
             <div className="flex items-start">
-              <Phone className="w-6 h-6 text-white mt-1 mr-4" />
+              <MapPin className="w-6 h-6 text-[#FF6A1F] mt-1 mr-4" aria-hidden="true" />
               <div>
-                <div className="text-sm text-gray-500 uppercase tracking-wide">Phone</div>
-                <a href="tel:+6285824665623" className="text-xl font-medium text-white hover:text-gray-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239] rounded-lg px-1 -mx-1">
-                  +62 858-2466-5623
-                </a>
-              </div>
-            </div>
-
-            <div className="flex items-start">
-              <MapPin className="w-6 h-6 text-white mt-1 mr-4" />
-              <div>
-                <div className="text-sm text-gray-500 uppercase tracking-wide">Location</div>
+                <div className="text-sm text-gray-400 uppercase tracking-wide">Location</div>
                 <div className="text-xl font-medium text-white">
-                  Bondowoso, Indonesia
+                  Jember / Bondowoso, Indonesia
                 </div>
               </div>
             </div>
@@ -168,6 +165,18 @@ function Contact() {
         {/* Clean Form */}
         <div className="bg-white rounded-2xl p-8 md:p-12 text-[#111111]">
           <form ref={formRef} onSubmit={handleSubmit} onKeyDown={handleKeyDown} className="space-y-6">
+            {/* Honeypot field for spam protection */}
+            <div className="sr-only" aria-hidden="true">
+              <label htmlFor="website">Website</label>
+              <input
+                type="text"
+                id="website"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+              />
+            </div>
+
             <div className="grid md:grid-cols-2 gap-6">
               <div>
                 <label htmlFor="name" className="block text-sm font-bold text-gray-700 mb-2">
@@ -215,7 +224,7 @@ function Contact() {
                 aria-required="true"
                 maxLength={200}
                 className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black transition-all"
-                placeholder="Project Inquiry"
+                placeholder="AI Engineer Internship Inquiry"
               />
             </div>
 
@@ -269,11 +278,13 @@ function Contact() {
               >
                 <AlertCircle className="w-5 h-5 mr-3 shrink-0 mt-0.5" />
                 <div className="flex flex-col">
-                  <span className="font-semibold">Something went wrong.</span>
+                  <span className="font-semibold">
+                    {errorMessage || 'Something went wrong.'}
+                  </span>
                   <span className="text-sm mt-1">
                     Please try again or email me directly at{' '}
-                    <a href="mailto:raihanrabani199@gmail.com" className="font-bold underline hover:text-red-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-sm">
-                      raihanrabani199@gmail.com
+                    <a href="mailto:raihanrabbani199@gmail.com" className="font-bold underline hover:text-red-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-sm">
+                      raihanrabbani199@gmail.com
                     </a>
                   </span>
                 </div>
@@ -284,11 +295,11 @@ function Contact() {
       </div>
 
       {/* Footer in Contact Section */}
-      <div className="pt-20 mt-8 border-t border-gray-800 text-center md:text-left flex flex-col md:flex-row justify-between items-center text-gray-500 text-sm">
-        <p>© 2026 Raihan Rabbani. All rights reserved.</p>
+      <div className="pt-20 mt-8 border-t border-gray-800 text-center md:text-left flex flex-col md:flex-row justify-between items-center text-gray-400 text-sm">
+        <p>© 2026 Mohammad Raihan Rabbani. All rights reserved.</p>
         <div className="flex space-x-6 mt-4 md:mt-0">
           <a
-            href="https://www.linkedin.com"
+            href="https://www.linkedin.com/in/mohammadraihanrabbani/"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Visit my LinkedIn profile (opens in a new tab)"
@@ -301,7 +312,7 @@ function Contact() {
             />
           </a>
           <a
-            href="https://github.com"
+            href="https://github.com/rab781"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Visit my GitHub profile (opens in a new tab)"
@@ -314,13 +325,13 @@ function Contact() {
             />
           </a>
           <a
-            href="https://twitter.com"
+            href="https://www.instagram.com/rrab.1/"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Visit my Twitter profile (opens in a new tab)"
+            aria-label="Visit my Instagram profile (opens in a new tab)"
             className="inline-flex items-center gap-1 group hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239] rounded-sm px-1 -mx-1"
           >
-            <span>Twitter</span>
+            <span>Instagram</span>
             <ArrowUpRight
               className="w-3.5 h-3.5 opacity-70 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
               aria-hidden="true"
@@ -332,15 +343,13 @@ function Contact() {
   );
 }
 
-// ⚡ Bolt: Extracted Textarea into a standalone component to prevent the entire Contact
-// form from re-rendering on every keystroke.
 const TextareaWithCounter = memo(React.forwardRef<{ resetCount: () => void }>((props, ref) => {
   const [messageLength, setMessageLength] = useState(0);
 
   React.useImperativeHandle(ref, () => ({
     resetCount: () => setMessageLength(0)
   }));
-TextareaWithCounter.displayName = "TextareaWithCounter";
+  TextareaWithCounter.displayName = "TextareaWithCounter";
 
   return (
     <div>
@@ -361,7 +370,7 @@ TextareaWithCounter.displayName = "TextareaWithCounter";
         onChange={(e) => setMessageLength(e.target.value.length)}
         rows={4}
         className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black transition-all resize-none"
-        placeholder="Tell me about your project..."
+        placeholder="Tell me about your project or internship role..."
       />
     </div>
   );

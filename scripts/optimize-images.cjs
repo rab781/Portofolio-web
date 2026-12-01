@@ -2,49 +2,46 @@ const sharp = require('sharp');
 const fs = require('fs');
 const path = require('path');
 
-const certificatesDir = './public/certificates';
-const outputDir = './public/certificates/optimized';
+async function optimizeDir(sourceDir, outputDir, maxWidth, maxHeight, quality) {
+  if (!fs.existsSync(sourceDir)) return;
+  fs.mkdirSync(outputDir, { recursive: true });
 
-// Create output directory if it doesn't exist
-if (!fs.existsSync(outputDir)) {
-    fs.mkdirSync(outputDir, { recursive: true });
-}
+  const files = fs
+    .readdirSync(sourceDir)
+    .filter((f) => /\.(png|jpg|jpeg)$/i.test(f));
 
-// Get all PNG files
-const files = fs.readdirSync(certificatesDir).filter(f => f.endsWith('.png'));
+  if (files.length === 0) return;
 
-async function optimizeImages() {
-    console.log(`Found ${files.length} PNG files to optimize...`);
+  console.log(`Optimizing ${files.length} image(s) in ${sourceDir}...`);
 
-    for (const file of files) {
-        const inputPath = path.join(certificatesDir, file);
-        const outputName = file.replace('.png', '.webp');
-        const outputPath = path.join(outputDir, outputName);
+  for (const file of files) {
+    const inputPath = path.join(sourceDir, file);
+    const outputName = file.replace(/\.(png|jpg|jpeg)$/i, '.webp');
+    const outputPath = path.join(outputDir, outputName);
 
-        try {
-            const metadata = await sharp(inputPath).metadata();
-            console.log(`Processing: ${file} (${metadata.width}x${metadata.height})`);
+    try {
+      await sharp(inputPath)
+        .resize(maxWidth, maxHeight, {
+          fit: 'inside',
+          withoutEnlargement: true,
+        })
+        .webp({ quality })
+        .toFile(outputPath);
 
-            await sharp(inputPath)
-                .resize(800, 600, {
-                    fit: 'inside',
-                    withoutEnlargement: true
-                })
-                .webp({ quality: 85 })
-                .toFile(outputPath);
-
-            const originalStats = fs.statSync(inputPath);
-            const optimizedStats = fs.statSync(outputPath);
-            const reduction = ((1 - optimizedStats.size / originalStats.size) * 100).toFixed(1);
-
-            console.log(`  ✓ ${file} → ${outputName}`);
-            console.log(`    ${(originalStats.size / 1024).toFixed(1)}KB → ${(optimizedStats.size / 1024).toFixed(1)}KB (${reduction}% reduction)`);
-        } catch (error) {
-            console.error(`  ✗ Error processing ${file}:`, error.message);
-        }
+      const originalStats = fs.statSync(inputPath);
+      const optimizedStats = fs.statSync(outputPath);
+      console.log(
+        `  ✓ ${file} -> ${outputName} (${(originalStats.size / 1024).toFixed(1)}KB -> ${(optimizedStats.size / 1024).toFixed(1)}KB)`
+      );
+    } catch (error) {
+      console.error(`  ✗ Error processing ${file}:`, error.message);
     }
-
-    console.log('\nDone! Optimized images saved to:', outputDir);
+  }
 }
 
-optimizeImages();
+async function main() {
+  await optimizeDir('./public/certificates', './public/certificates/optimized', 800, 600, 85);
+  await optimizeDir('./public/projects', './public/projects/optimized', 1200, 800, 82);
+}
+
+main();

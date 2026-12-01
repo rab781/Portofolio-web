@@ -129,7 +129,7 @@ export default function MagneticPortrait() {
             onMouseEnter={handleMouseEnter}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
-            className="relative w-full aspect-[4/5] cursor-none perspective-1000 group"
+            className="relative w-full aspect-[4/5] cursor-default perspective-1000 group"
             style={{ perspective: 1000 }}
         >
             {/* 3D Container */}
