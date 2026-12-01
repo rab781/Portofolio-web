@@ -46,7 +46,7 @@ export default function Experience() {
           className="flex flex-col md:flex-row items-start md:items-center gap-6 mb-16 md:mb-20"
         >
           <div className="p-4 rounded-2xl bg-white border border-gray-200/80 shadow-xs text-[#EA580C]">
-            <Briefcase size={28} strokeWidth={1.75} aria-hidden="true" />
+            <Briefcase size="1.75rem" strokeWidth={1.75} aria-hidden="true" />
           </div>
           <div>
             <h2 className="text-sm font-bold tracking-widest text-[#EA580C] uppercase mb-2">
@@ -61,7 +61,7 @@ export default function Experience() {
         <div className="relative max-w-4xl mx-auto">
           {/* Timeline Track */}
           <div
-            className="absolute left-[15px] md:left-[50%] top-2 bottom-2 w-px bg-gray-200 md:-translate-x-1/2"
+            className="absolute left-[0.9375rem] md:left-[50%] top-2 bottom-2 w-px bg-gray-200 md:-translate-x-1/2"
             aria-hidden="true"
           />
 
@@ -76,7 +76,7 @@ export default function Experience() {
               >
                 {/* Timeline Node */}
                 <div
-                  className="absolute left-[10px] md:left-[50%] top-6 md:-translate-x-1/2 w-3 h-3 rounded-full bg-[#FF6A1F] ring-4 ring-[#F9FAFB] z-10"
+                  className="absolute left-[0.625rem] md:left-[50%] top-6 md:-translate-x-1/2 w-3 h-3 rounded-full bg-[#FF6A1F] ring-4 ring-[#F9FAFB] z-10"
                   aria-hidden="true"
                 />
 
@@ -119,7 +119,7 @@ export default function Experience() {
                       {exp.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="text-[11px] font-mono uppercase tracking-wider font-medium text-gray-600 bg-gray-50 border border-gray-200/70 px-2.5 py-1 rounded-md"
+                          className="text-[0.6875rem] font-mono uppercase tracking-wider font-medium text-gray-600 bg-gray-50 border border-gray-200/70 px-2.5 py-1 rounded-md"
                         >
                           {tag}
                         </span>

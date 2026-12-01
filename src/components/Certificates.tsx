@@ -46,7 +46,7 @@ export default function Certificates() {
           className="flex flex-col md:flex-row items-start md:items-center gap-6 mb-8"
         >
           <div className="p-4 rounded-2xl bg-white border border-gray-200/80 shadow-xs text-[#EA580C]">
-            <Award size={28} strokeWidth={1.75} aria-hidden="true" />
+            <Award size="1.75rem" strokeWidth={1.75} aria-hidden="true" />
           </div>
           <div>
             <h2 className="text-sm font-bold tracking-widest text-[#EA580C] uppercase mb-2">

@@ -1,118 +1,112 @@
 'use client';
 
-import Image from "next/image";
-import { ArrowDownRight, FileDown } from "lucide-react";
+import { useRef } from "react";
+import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import Navigation from "@/components/Navigation";
 import ScrollToTop from "@/components/ScrollToTop";
+import HeroScene from "@/components/HeroScene";
 
 interface HeroClientProps {
   children: React.ReactNode;
 }
 
+const POINTER_SPRING = { stiffness: 120, damping: 18 };
+
+// Largest first, so each smaller and lighter ring sits on top
+const LENS_RINGS = [
+  { color: "#FF8438", size: "w-[210vw] stage:w-[88rem]", delay: "0.1s" },
+  { color: "#FF9140", size: "w-[150vw] stage:w-[62rem]", delay: "0.2s" },
+  { color: "#FFA04A", size: "w-[96vw] stage:w-[38rem]", delay: "0.3s" },
+];
+
 export default function HeroClient({ children }: HeroClientProps) {
+  const heroRef = useRef<HTMLElement>(null);
+  const reduceMotion = useReducedMotion();
+
+  // Scroll parallax. Progress is a 0-1 ratio, so it is unaffected by zoom.
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const textY = useTransform(scrollYProgress, [0, 1], ["0%", reduceMotion ? "0%" : "70%"]);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.7], [1, reduceMotion ? 1 : 0]);
+  const characterY = useTransform(scrollYProgress, [0, 1], ["0%", reduceMotion ? "0%" : "-14%"]);
+  const characterScale = useTransform(scrollYProgress, [0, 1], [1, reduceMotion ? 1 : 1.18]);
+  const lensScale = useTransform(scrollYProgress, [0, 1], [1, reduceMotion ? 1 : 1.35]);
+
+  // The character looks and leans toward a mouse pointer (-1 to 1 on each axis)
+  const pointerX = useSpring(useMotionValue(0), POINTER_SPRING);
+  const pointerY = useSpring(useMotionValue(0), POINTER_SPRING);
+  const lookX = useTransform(pointerX, [-1, 1], [-6, 6]);
+  const lookY = useTransform(pointerY, [-1, 1], [-4, 4]);
+  const lean = useTransform(pointerX, [-1, 1], [-3, 3]);
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLElement>) => {
+    if (reduceMotion || event.pointerType !== "mouse") return;
+    pointerX.set((event.clientX / window.innerWidth) * 2 - 1);
+    pointerY.set((event.clientY / window.innerHeight) * 2 - 1);
+  };
+
+  const resetPointer = () => {
+    pointerX.set(0);
+    pointerY.set(0);
+  };
+
   return (
-    <div className="relative min-h-screen bg-[#F4F1EA] text-[#0E0E0C] selection:bg-orange-100 selection:text-orange-900">
+    <div className="relative min-h-screen bg-[#FFF6E8] text-[#1E2A26] selection:bg-[#FFD23F] selection:text-[#1E2A26]">
       <Navigation />
       <ScrollToTop />
 
       <main id="main-content" className="relative">
-        {/* HERO SECTION — normal document flow (zoom-resilient 50%-400%) */}
+        {/* HERO SECTION — statement, name and one character */}
         <section
+          ref={heroRef}
           id="home"
-          className="relative min-h-[100svh] flex items-center pt-28 pb-16 px-6 sm:px-10 lg:px-16 bg-[#F4F1EA] overflow-hidden"
+          onPointerMove={handlePointerMove}
+          onPointerLeave={resetPointer}
+          className="relative min-h-[100svh] flex flex-col bg-[#FF7A33] pt-32 stage:pt-[7rem] overflow-hidden"
         >
-          {/* Subtle technical grid */}
-          <div
-            className="absolute inset-0 opacity-[0.04] pointer-events-none"
-            style={{
-              backgroundImage:
-                "linear-gradient(#0E0E0C 1px, transparent 1px), linear-gradient(90deg, #0E0E0C 1px, transparent 1px)",
-              backgroundSize: "48px 48px",
-            }}
+          {/* Background: flat rings closing in on the character, like a lens finding focus */}
+          <motion.div style={{ scale: lensScale }} className="absolute inset-0 pointer-events-none" aria-hidden="true">
+            {LENS_RINGS.map((ring) => (
+              <div
+                key={ring.color}
+                className={`absolute left-1/2 bottom-[11rem] aspect-square -translate-x-1/2 translate-y-1/2 ${ring.size}`}
+              >
+                <div className="anim-focus w-full h-full rounded-full" style={{ backgroundColor: ring.color, animationDelay: ring.delay }} />
+              </div>
+            ))}
+          </motion.div>
+
+          <motion.div style={{ y: textY, opacity: textOpacity }} className="relative my-auto w-full px-5 text-center">
+            <h1 className="hero-title">
+              <span className="anim-line block">Mohammad</span>{" "}
+              <span className="anim-line block [animation-delay:0.12s]">Raihan Rabbani</span>
+            </h1>
+            <p className="mt-6 mx-auto max-w-[44rem] stage:max-w-[56rem] text-balance text-lg sm:text-2xl font-medium leading-snug">
+              AI engineer teaching machines to see, from leaf disease to road damage. Open to internships.
+            </p>
+          </motion.div>
+
+          <motion.div
+            style={{ y: characterY, scale: characterScale }}
+            className="relative z-10 mx-auto w-[min(80vw,22rem)] stage:w-[23rem] pt-4 stage:pt-0 origin-bottom"
+          >
+            <motion.div style={{ rotate: lean }} className="origin-bottom">
+              <div className="anim-rise">
+                <HeroScene lookX={lookX} lookY={lookY} />
+              </div>
+            </motion.div>
+          </motion.div>
+
+          {/* Ground wave that hands over to the next (white) section */}
+          <svg
+            viewBox="0 0 1440 120"
+            preserveAspectRatio="none"
+            className="relative block w-full h-20 stage:h-[6rem] -mt-14 stage:-mt-[4.5rem]"
             aria-hidden="true"
-          />
-
-          <div className="max-w-7xl mx-auto w-full relative z-10 grid lg:grid-cols-12 gap-12 items-center">
-            {/* Left Column: Core Identity & CTAs */}
-            <div className="lg:col-span-7 space-y-8">
-              <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white border border-gray-200/80 shadow-xs text-xs font-mono tracking-wide text-[#0E0E0C]">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
-                <span>Open for AI Engineer Internship · Universitas Jember (Sem 7)</span>
-              </div>
-
-              <div className="space-y-4">
-                <h1 className="hero-title text-[#0E0E0C] break-words">
-                  Mohammad Raihan Rabbani
-                </h1>
-                <p className="text-xl sm:text-2xl md:text-3xl font-medium text-[#2C2E2A] leading-snug max-w-2xl">
-                  AI Engineer — <span className="text-[#EA580C]">Computer Vision</span> &amp; Data Systems
-                </p>
-              </div>
-
-              <p className="text-base sm:text-lg text-gray-600 max-w-xl leading-relaxed">
-                Building YOLOv8 object detectors, CNN classification pipelines, and data-driven software systems from prototype to deployment.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-2">
-                <a
-                  href="#projects"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 text-sm sm:text-base bg-[#0E0E0C] text-white font-semibold rounded-full hover:bg-[#EA580C] transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A1F] focus-visible:ring-offset-2"
-                >
-                  <span>View Selected Work</span>
-                  <ArrowDownRight className="w-4 h-4" aria-hidden="true" />
-                </a>
-
-                <a
-                  href="/CV - Mohammad Raihan Rabbani.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 text-sm sm:text-base bg-white border border-gray-300 text-[#0E0E0C] font-semibold rounded-full hover:border-[#0E0E0C] transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A1F] focus-visible:ring-offset-2"
-                >
-                  <FileDown className="w-4 h-4 text-[#EA580C]" aria-hidden="true" />
-                  <span>Download CV</span>
-                </a>
-
-                <a
-                  href="#contact"
-                  className="inline-flex items-center px-5 py-3.5 text-sm sm:text-base text-[#0E0E0C] font-semibold hover:text-[#EA580C] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A1F] rounded-full"
-                >
-                  Get in Touch
-                </a>
-              </div>
-            </div>
-
-            {/* Right Column: "Seeing like a machine" bounding-box motif */}
-            <div className="lg:col-span-5 flex justify-center">
-              <div className="relative w-full max-w-[340px] sm:max-w-[380px] aspect-[4/5] p-5 border border-dashed border-[#FF6A1F]/60 bg-white/60 rounded-2xl">
-                {/* Bounding-box corner brackets */}
-                <span className="absolute -top-px -left-px w-5 h-5 border-t-2 border-l-2 border-[#FF6A1F] rounded-tl-sm" aria-hidden="true" />
-                <span className="absolute -top-px -right-px w-5 h-5 border-t-2 border-r-2 border-[#FF6A1F] rounded-tr-sm" aria-hidden="true" />
-                <span className="absolute -bottom-px -left-px w-5 h-5 border-b-2 border-l-2 border-[#FF6A1F] rounded-bl-sm" aria-hidden="true" />
-                <span className="absolute -bottom-px -right-px w-5 h-5 border-b-2 border-r-2 border-[#FF6A1F] rounded-br-sm" aria-hidden="true" />
-
-                {/* Top detector label */}
-                <div className="absolute -top-3.5 left-4 px-2.5 py-0.5 bg-[#FF6A1F] text-[#0E0E0C] text-[11px] font-mono font-bold tracking-wider uppercase rounded-xs shadow-xs">
-                  ai_engineer · 0.97
-                </div>
-
-                <div className="relative w-full h-full rounded-xl overflow-hidden bg-gradient-to-b from-[#EDE8DC] to-[#E2DDD0]">
-                  <Image
-                    src="/cartoon-pose.png"
-                    alt="Mohammad Raihan Rabbani illustration"
-                    fill
-                    sizes="(max-width: 768px) 80vw, 380px"
-                    className="object-contain object-bottom pt-4"
-                    priority
-                  />
-                </div>
-
-                {/* Bottom telemetry strip */}
-                <div className="absolute -bottom-3.5 right-4 px-3 py-1 bg-[#0E0E0C] text-white text-[11px] font-mono tracking-wider rounded-xs shadow-sm">
-                  cv · dl · data_systems
-                </div>
-              </div>
-            </div>
-          </div>
+            focusable="false"
+          >
+            <path d="M0 56C180 4 330 6 520 42C700 76 850 78 1030 38C1190 4 1320 10 1440 40V120H0Z" fill="#2FA866" />
+            <path d="M0 96C220 56 420 60 640 88C860 114 1100 112 1440 72V120H0Z" fill="#FFFFFF" />
+          </svg>
         </section>
 
         {/* SECTIONS — server-rendered children */}

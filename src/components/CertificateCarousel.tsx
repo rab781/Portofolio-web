@@ -119,7 +119,7 @@ export default function CertificateCarousel({ items }: CertificateCarouselProps)
                         aria-roledescription="slide"
                         aria-label={`Certificate ${index + 1} of ${items.length}`}
                     >
-                        <div className="relative w-[320px] md:w-[400px] aspect-[4/3] rounded-2xl overflow-hidden bg-white shadow-lg hover:shadow-2xl transition-all duration-300 hover:scale-[1.02]">
+                        <div className="relative w-[20rem] md:w-[25rem] aspect-[4/3] rounded-2xl overflow-hidden bg-white shadow-lg hover:shadow-2xl transition-all duration-300 hover:scale-[1.02]">
                             <Image
                                 src={item.image}
                                 alt={item.text}
@@ -132,7 +132,7 @@ export default function CertificateCarousel({ items }: CertificateCarouselProps)
                             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                         </div>
                         {/* Title */}
-                        <p className="mt-4 text-center text-sm font-medium text-gray-700 max-w-[320px] md:max-w-[400px]">
+                        <p className="mt-4 text-center text-sm font-medium text-gray-700 max-w-[20rem] md:max-w-[25rem]">
                             {item.text}
                         </p>
                     </motion.div>

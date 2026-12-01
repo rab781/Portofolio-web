@@ -24,7 +24,7 @@ function Projects() {
           <div
             key={project.id}
             role="listitem"
-            className="bg-white rounded-2xl border border-gray-200/90 shadow-sm overflow-hidden flex flex-col lg:flex-row min-h-[380px] transition-shadow duration-300 hover:shadow-md"
+            className="bg-white rounded-2xl border border-gray-200/90 shadow-sm overflow-hidden flex flex-col lg:flex-row min-h-[23.75rem] transition-shadow duration-300 hover:shadow-md"
           >
             {/* Content Left */}
             <div className="flex-1 p-7 sm:p-10 flex flex-col justify-between order-2 lg:order-1 lg:border-r border-gray-100">
@@ -79,19 +79,19 @@ function Projects() {
                     aria-label={`View source code for ${project.title} on GitHub`}
                     title={`View source code for ${project.title} on GitHub`}
                   >
-                    <Github size={22} aria-hidden="true" />
+                    <Github size="1.375rem" aria-hidden="true" />
                   </a>
                 )}
               </div>
             </div>
 
             {/* Image Right */}
-            <div className="flex-1 bg-[#0E0E0C] relative order-1 lg:order-2 min-h-[240px] sm:min-h-[300px] lg:min-h-[380px] overflow-hidden">
+            <div className="flex-1 bg-[#0E0E0C] relative order-1 lg:order-2 min-h-[15rem] sm:min-h-[18.75rem] lg:min-h-[23.75rem] overflow-hidden">
               <Link
                 href={`/projects/${project.id}`}
                 aria-hidden="true"
                 tabIndex={-1}
-                className="block w-full h-full relative group min-h-[240px] sm:min-h-[300px] lg:min-h-[380px]"
+                className="block w-full h-full relative group min-h-[15rem] sm:min-h-[18.75rem] lg:min-h-[23.75rem]"
               >
                 {project.image ? (
                   <>
@@ -103,7 +103,7 @@ function Projects() {
                       className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     />
                     {project.isConceptualImage && (
-                      <span className="absolute top-3 right-3 z-10 px-2.5 py-1 rounded bg-[#0E0E0C]/85 text-white/90 text-[10px] font-mono uppercase tracking-wider border border-white/15">
+                      <span className="absolute top-3 right-3 z-10 px-2.5 py-1 rounded bg-[#0E0E0C]/85 text-white/90 text-[0.625rem] font-mono uppercase tracking-wider border border-white/15">
                         Conceptual Preview
                       </span>
                     )}

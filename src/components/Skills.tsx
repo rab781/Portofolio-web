@@ -9,43 +9,43 @@ const getSkillIcon = (skillName: string, categoryIconName?: string) => {
   const name = skillName.toLowerCase().replace(/[\s./-]/g, '');
 
   switch (name) {
-    case 'python': return <TechIcons.PythonIcon size={22} />;
-    case 'javascript': return <TechIcons.JSIcon size={22} />;
-    case 'typescript': return <TechIcons.TSIcon size={22} />;
-    case 'react': return <TechIcons.ReactIcon size={22} />;
-    case 'nextjs': return <TechIcons.NextIcon size={22} />;
-    case 'tailwindcss': return <TechIcons.TailwindIcon size={22} />;
-    case 'tensorflow': return <TechIcons.TensorflowIcon size={22} />;
-    case 'scikitlearn': return <TechIcons.SkLearnIcon size={22} />;
-    case 'pandas': return <TechIcons.PandasIcon size={22} />;
-    case 'numpy': return <TechIcons.NumPyIcon size={22} />;
+    case 'python': return <TechIcons.PythonIcon size="1.375rem" />;
+    case 'javascript': return <TechIcons.JSIcon size="1.375rem" />;
+    case 'typescript': return <TechIcons.TSIcon size="1.375rem" />;
+    case 'react': return <TechIcons.ReactIcon size="1.375rem" />;
+    case 'nextjs': return <TechIcons.NextIcon size="1.375rem" />;
+    case 'tailwindcss': return <TechIcons.TailwindIcon size="1.375rem" />;
+    case 'tensorflow': return <TechIcons.TensorflowIcon size="1.375rem" />;
+    case 'scikitlearn': return <TechIcons.SkLearnIcon size="1.375rem" />;
+    case 'pandas': return <TechIcons.PandasIcon size="1.375rem" />;
+    case 'numpy': return <TechIcons.NumPyIcon size="1.375rem" />;
     case 'gitgithub':
-    case 'git': return <TechIcons.GitIcon size={22} />;
-    case 'docker': return <TechIcons.DockerIcon size={22} />;
-    case 'streamlit': return <TechIcons.StreamlitIcon size={22} />;
-    case 'laravel': return <TechIcons.LaravelIcon size={22} />;
-    case 'pytorch': return <Cpu size={20} className="text-[#EE4C2C]" aria-hidden="true" />;
+    case 'git': return <TechIcons.GitIcon size="1.375rem" />;
+    case 'docker': return <TechIcons.DockerIcon size="1.375rem" />;
+    case 'streamlit': return <TechIcons.StreamlitIcon size="1.375rem" />;
+    case 'laravel': return <TechIcons.LaravelIcon size="1.375rem" />;
+    case 'pytorch': return <Cpu size="1.25rem" className="text-[#EE4C2C]" aria-hidden="true" />;
     case 'yolov8':
-    case 'opencv': return <Eye size={20} className="text-[#EA580C]" aria-hidden="true" />;
-    case 'fastapi': return <Zap size={20} className="text-[#059669]" aria-hidden="true" />;
-    case 'vercel': return <Server size={20} className="text-[#111111]" aria-hidden="true" />;
+    case 'opencv': return <Eye size="1.25rem" className="text-[#EA580C]" aria-hidden="true" />;
+    case 'fastapi': return <Zap size="1.25rem" className="text-[#059669]" aria-hidden="true" />;
+    case 'vercel': return <Server size="1.25rem" className="text-[#111111]" aria-hidden="true" />;
     default:
       switch (categoryIconName) {
-        case 'Code2': return <Code2 size={20} className="text-gray-700" aria-hidden="true" />;
-        case 'Brain': return <Brain size={20} className="text-[#EA580C]" aria-hidden="true" />;
-        case 'Globe': return <Globe size={20} className="text-gray-700" aria-hidden="true" />;
-        case 'Wrench': return <Wrench size={20} className="text-gray-700" aria-hidden="true" />;
-        default: return <Code2 size={20} className="text-gray-700" aria-hidden="true" />;
+        case 'Code2': return <Code2 size="1.25rem" className="text-gray-700" aria-hidden="true" />;
+        case 'Brain': return <Brain size="1.25rem" className="text-[#EA580C]" aria-hidden="true" />;
+        case 'Globe': return <Globe size="1.25rem" className="text-gray-700" aria-hidden="true" />;
+        case 'Wrench': return <Wrench size="1.25rem" className="text-gray-700" aria-hidden="true" />;
+        default: return <Code2 size="1.25rem" className="text-gray-700" aria-hidden="true" />;
       }
   }
 };
 
 const getCategoryIcon = (iconName: string) => {
   switch (iconName) {
-    case 'Code2': return <Code2 size={20} aria-hidden="true" />;
-    case 'Brain': return <Brain size={20} aria-hidden="true" />;
-    case 'Wrench': return <Wrench size={20} aria-hidden="true" />;
-    default: return <Globe size={20} aria-hidden="true" />;
+    case 'Code2': return <Code2 size="1.25rem" aria-hidden="true" />;
+    case 'Brain': return <Brain size="1.25rem" aria-hidden="true" />;
+    case 'Wrench': return <Wrench size="1.25rem" aria-hidden="true" />;
+    default: return <Globe size="1.25rem" aria-hidden="true" />;
   }
 };
 

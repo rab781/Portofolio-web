@@ -78,7 +78,7 @@ function Education() {
               <div className="flex items-start justify-between gap-4 flex-wrap">
                 <div className="flex items-start gap-4">
                   <div className="p-3 rounded-xl bg-orange-50 text-[#EA580C] shrink-0">
-                    <GraduationCap size={24} aria-hidden="true" />
+                    <GraduationCap size="1.5rem" aria-hidden="true" />
                   </div>
                   <div>
                     <h4 className="text-xl font-bold text-[#111111]">{education.degree}</h4>
@@ -89,7 +89,7 @@ function Education() {
                   </div>
                 </div>
                 <div className="px-3.5 py-2 rounded-xl bg-[#0E0E0C] text-white text-right">
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-gray-400">
+                  <div className="text-[0.625rem] font-mono uppercase tracking-wider text-gray-400">
                     Cumulative GPA
                   </div>
                   <div className="text-lg font-bold font-mono text-[#FF6A1F]">
@@ -117,7 +117,7 @@ function Education() {
 
             <div className="mt-8 pt-6 border-t border-gray-100 flex flex-wrap gap-6">
               <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-gray-500">
-                <Languages size={16} className="text-[#EA580C]" aria-hidden="true" />
+                <Languages size="1rem" className="text-[#EA580C]" aria-hidden="true" />
                 <span>Languages:</span>
               </div>
               {languages.map((lang) => (
@@ -142,7 +142,7 @@ function Education() {
                 <div>
                   <div className="flex items-center justify-between gap-3 mb-5">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#FF6A1F] text-xs font-mono uppercase tracking-wider">
-                      <Trophy size={14} aria-hidden="true" />
+                      <Trophy size="0.875rem" aria-hidden="true" />
                       <span>National Award</span>
                     </div>
                     <span className="font-mono text-xs text-gray-400">{item.year}</span>
@@ -159,7 +159,7 @@ function Education() {
                 </div>
 
                 <div className="mt-6 pt-5 border-t border-gray-800 flex items-center gap-2 text-xs font-mono text-gray-400">
-                  <Award size={15} className="text-[#FF6A1F]" aria-hidden="true" />
+                  <Award size="0.9375rem" className="text-[#FF6A1F]" aria-hidden="true" />
                   <span>Recognized for national community impact &amp; innovation</span>
                 </div>
               </div>

@@ -3,7 +3,7 @@ import { memo } from 'react';
 // Props interface
 interface IconProps {
     className?: string;
-    size?: number;
+    size?: number | string;
 }
 
 // ----------------------------------------------------------------------
@@ -11,7 +11,7 @@ interface IconProps {
 // ----------------------------------------------------------------------
 // ⚡ Bolt: Wrapped stateless SVG icons with React.memo() to prevent unnecessary O(N) re-evaluations
 // during rapid parent state changes or within rendered lists/marquees.
-export const PythonIcon = memo(function PythonIcon({ size = 24, className }: IconProps) {
+export const PythonIcon = memo(function PythonIcon({ size = "1.5rem", className }: IconProps) {
     return (
     <svg
         width={size}
@@ -43,7 +43,7 @@ export const PythonIcon = memo(function PythonIcon({ size = 24, className }: Ico
 // ----------------------------------------------------------------------
 // REACT (Cyan)
 // ----------------------------------------------------------------------
-export const ReactIcon = memo(function ReactIcon({ size = 24, className }: IconProps) {
+export const ReactIcon = memo(function ReactIcon({ size = "1.5rem", className }: IconProps) {
     return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
         <circle cx="12" cy="12" r="2" fill="#61DAFB" />
@@ -59,7 +59,7 @@ export const ReactIcon = memo(function ReactIcon({ size = 24, className }: IconP
 // ----------------------------------------------------------------------
 // JAVASCRIPT (Yellow)
 // ----------------------------------------------------------------------
-export const JSIcon = memo(function JSIcon({ size = 24, className }: IconProps) {
+export const JSIcon = memo(function JSIcon({ size = "1.5rem", className }: IconProps) {
     return (
     <svg width={size} height={size} viewBox="0 0 48 48" className={className}>
         <rect width="48" height="48" fill="#F7DF1E" rx="4" />
@@ -71,7 +71,7 @@ export const JSIcon = memo(function JSIcon({ size = 24, className }: IconProps) 
 // ----------------------------------------------------------------------
 // TYPESCRIPT (Blue)
 // ----------------------------------------------------------------------
-export const TSIcon = memo(function TSIcon({ size = 24, className }: IconProps) {
+export const TSIcon = memo(function TSIcon({ size = "1.5rem", className }: IconProps) {
     return (
     <svg width={size} height={size} viewBox="0 0 48 48" className={className}>
         <rect width="48" height="48" fill="#3178C6" rx="4" />
@@ -83,7 +83,7 @@ export const TSIcon = memo(function TSIcon({ size = 24, className }: IconProps) 
 // ----------------------------------------------------------------------
 // NEXT.JS (Black/White)
 // ----------------------------------------------------------------------
-export const NextIcon = memo(function NextIcon({ size = 24, className }: IconProps) {
+export const NextIcon = memo(function NextIcon({ size = "1.5rem", className }: IconProps) {
     return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
         <circle cx="12" cy="12" r="10" fill="#000" stroke="#333" strokeWidth="1" />
@@ -95,7 +95,7 @@ export const NextIcon = memo(function NextIcon({ size = 24, className }: IconPro
 // ----------------------------------------------------------------------
 // TAILWIND (Cyan)
 // ----------------------------------------------------------------------
-export const TailwindIcon = memo(function TailwindIcon({ size = 24, className }: IconProps) {
+export const TailwindIcon = memo(function TailwindIcon({ size = "1.5rem", className }: IconProps) {
     return (
     <svg width={size} height={size} viewBox="0 0 24 24" className={className}>
         <path d="M4.5 9.5c.8-2 2.7-3.5 5-3.5 1.5 0 2.8.6 3.8 1.5-.7 1.8-2.5 3-4.8 3-1.5 0-3-.5-4-1.5zm8 0c.8-2 2.7-3.5 5-3.5 1.5 0 2.8.6 3.8 1.5-.7 1.8-2.5 3-4.8 3-1.5 0-3-.5-4-1.5z" stroke="#38BDF8" strokeWidth="2" fill="#38BDF8" fillOpacity="0.2" strokeLinecap="round" />
@@ -106,7 +106,7 @@ export const TailwindIcon = memo(function TailwindIcon({ size = 24, className }:
 // ----------------------------------------------------------------------
 // GIT (Red/Orange)
 // ----------------------------------------------------------------------
-export const GitIcon = memo(function GitIcon({ size = 24, className }: IconProps) {
+export const GitIcon = memo(function GitIcon({ size = "1.5rem", className }: IconProps) {
     return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
         <path d="M6 8v8M6 12h6a2 2 0 0 0 2-2V8 m0 14v-4" stroke="#F05032" strokeWidth="2" strokeLinecap="round" />
@@ -120,7 +120,7 @@ export const GitIcon = memo(function GitIcon({ size = 24, className }: IconProps
 // ----------------------------------------------------------------------
 // TENSORFLOW (Orange)
 // ----------------------------------------------------------------------
-export const TensorflowIcon = memo(function TensorflowIcon({ size = 24, className }: IconProps) {
+export const TensorflowIcon = memo(function TensorflowIcon({ size = "1.5rem", className }: IconProps) {
     return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
         <path d="M11.5 22l-8.5-4.5V7l9-5l9 5v10.5l-8.5 4.5z" fill="#FF6F00" />
@@ -134,10 +134,10 @@ export const TensorflowIcon = memo(function TensorflowIcon({ size = 24, classNam
 // ----------------------------------------------------------------------
 import { Database, Box, PlayCircle, BarChart3, Binary, Globe } from "lucide-react";
 
-export const LaravelIcon = memo(function LaravelIcon({ size = 24, className }: IconProps) { return <Globe size={size} className={className} color="#FF2D20" />; });
-export const PandasIcon = memo(function PandasIcon({ size = 24, className }: IconProps) { return <BarChart3 size={size} className={className} color="#150458" />; });
-export const NumPyIcon = memo(function NumPyIcon({ size = 24, className }: IconProps) { return <Binary size={size} className={className} color="#4D77CF" />; });
-export const SkLearnIcon = memo(function SkLearnIcon({ size = 24, className }: IconProps) { return <Database size={size} className={className} color="#F7931E" />; });
-export const DockerIcon = memo(function DockerIcon({ size = 24, className }: IconProps) { return <Box size={size} className={className} color="#2496ED" />; });
-export const StreamlitIcon = memo(function StreamlitIcon({ size = 24, className }: IconProps) { return <PlayCircle size={size} className={className} color="#FF4B4B" />; });
+export const LaravelIcon = memo(function LaravelIcon({ size = "1.5rem", className }: IconProps) { return <Globe size={size} className={className} color="#FF2D20" />; });
+export const PandasIcon = memo(function PandasIcon({ size = "1.5rem", className }: IconProps) { return <BarChart3 size={size} className={className} color="#150458" />; });
+export const NumPyIcon = memo(function NumPyIcon({ size = "1.5rem", className }: IconProps) { return <Binary size={size} className={className} color="#4D77CF" />; });
+export const SkLearnIcon = memo(function SkLearnIcon({ size = "1.5rem", className }: IconProps) { return <Database size={size} className={className} color="#F7931E" />; });
+export const DockerIcon = memo(function DockerIcon({ size = "1.5rem", className }: IconProps) { return <Box size={size} className={className} color="#2496ED" />; });
+export const StreamlitIcon = memo(function StreamlitIcon({ size = "1.5rem", className }: IconProps) { return <PlayCircle size={size} className={className} color="#FF4B4B" />; });
 

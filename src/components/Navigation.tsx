@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, memo } from "react";
-import { Menu, X } from "lucide-react";
+import { FileDown, Menu, X } from "lucide-react";
 import { useScroll, useMotionValueEvent } from "framer-motion";
 
 const navLinks = [
@@ -65,21 +65,22 @@ function Navigation() {
 
   return (
     <div className="fixed top-4 md:top-5 left-0 right-0 z-50 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto flex items-start gap-3">
       <nav
-        className={`max-w-7xl mx-auto transition-all duration-300 rounded-full border border-gray-200/90 bg-white/95 shadow-xs ${
-          scrolled ? "py-3" : "py-4"
+        className={`flex-1 min-w-0 transition-all duration-300 rounded-2xl bg-white text-[#1E2A26] ${
+          scrolled ? "py-3 shadow-lg" : "py-4"
         }`}
       >
-        <div className="relative px-6 lg:px-8">
+        <div className="relative px-4 lg:px-5">
           <div className="flex justify-between items-center">
             {/* Logo */}
             <a
               href="#home"
               aria-label="Home"
-              className="flex items-center space-x-2 group z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A1F] rounded-lg"
+              className="flex items-center space-x-2 group z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A33] rounded-lg"
             >
-              <span className="text-xl sm:text-2xl font-bold tracking-tight text-[#0E0E0C] group-hover:text-[#EA580C] transition-colors">
-                RAB<span className="text-[#FF6A1F]">.</span>
+              <span className="text-xl sm:text-2xl font-bold tracking-tight text-[#0E0E0C] group-hover:text-[#1E2A26] transition-colors">
+                RAB<span className="text-[#FF7A33]">.</span>
               </span>
             </a>
 
@@ -92,10 +93,10 @@ function Navigation() {
                     key={link.href}
                     href={link.href}
                     aria-current={isActive ? "true" : undefined}
-                    className={`px-3.5 py-2 rounded-full text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A1F] ${
+                    className={`px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A33] ${
                       isActive
-                        ? "bg-[#0E0E0C] text-white"
-                        : "text-gray-600 hover:text-[#EA580C] hover:bg-gray-100/70"
+                        ? "bg-[#1E2A26] text-white"
+                        : "text-gray-600 hover:text-[#1E2A26] hover:bg-gray-100/70"
                     }`}
                   >
                     {link.label}
@@ -108,16 +109,16 @@ function Navigation() {
             <div className="lg:hidden">
               <button
                 onClick={() => setIsOpen((prevIsOpen) => !prevIsOpen)}
-                className="text-gray-900 p-2 hover:bg-gray-100 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A1F]"
+                className="text-gray-900 p-2 hover:bg-gray-100 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A33]"
                 aria-label={isOpen ? "Close menu" : "Open menu"}
                 title={isOpen ? "Close menu" : "Open menu"}
                 aria-expanded={isOpen}
                 aria-controls="mobile-menu"
               >
                 {isOpen ? (
-                  <X size={24} aria-hidden="true" />
+                  <X size="1.5rem" aria-hidden="true" />
                 ) : (
-                  <Menu size={24} aria-hidden="true" />
+                  <Menu size="1.5rem" aria-hidden="true" />
                 )}
               </button>
             </div>
@@ -135,10 +136,10 @@ function Navigation() {
                     key={link.href}
                     href={link.href}
                     aria-current={isActive ? "true" : undefined}
-                    className={`block px-4 py-3 rounded-xl text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A1F] ${
+                    className={`block px-4 py-3 rounded-xl text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A33] ${
                       isActive
-                        ? "bg-[#0E0E0C] text-white"
-                        : "text-gray-700 hover:text-[#EA580C] hover:bg-gray-50"
+                        ? "bg-[#1E2A26] text-white"
+                        : "text-gray-700 hover:text-[#1E2A26] hover:bg-gray-50"
                     }`}
                     onClick={() => setIsOpen(false)}
                   >
@@ -150,6 +151,21 @@ function Navigation() {
           </div>
         )}
       </nav>
+
+        <a
+          href="/CV - Mohammad Raihan Rabbani.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`hidden xl:flex items-center gap-3 rounded-2xl bg-white pl-5 pr-3 text-sm font-semibold text-[#1E2A26] transition-all duration-300 hover:bg-[#FFF6E8] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1E2A26] ${
+            scrolled ? "py-3.5 shadow-lg" : "py-[1.125rem]"
+          }`}
+        >
+          Resume
+          <span className="grid place-items-center w-8 h-8 rounded-full bg-[#FFD23F]">
+            <FileDown className="w-4 h-4" aria-hidden="true" />
+          </span>
+        </a>
+      </div>
     </div>
   );
 }

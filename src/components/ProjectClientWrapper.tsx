@@ -20,7 +20,7 @@ export default function ProjectClientWrapper({ project }: { project: Project }) 
           aria-label="Back to projects list"
           className="group inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-200 rounded-full text-sm font-bold uppercase tracking-wider hover:border-[#FF6A1F] hover:text-[#EA580C] transition-colors shadow-xs mb-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A1F]"
         >
-          <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" aria-hidden="true" />
+          <ArrowLeft size="1rem" className="group-hover:-translate-x-1 transition-transform" aria-hidden="true" />
           Back to Works
         </Link>
 
@@ -181,7 +181,7 @@ export default function ProjectClientWrapper({ project }: { project: Project }) 
                     aria-label={`View source code for ${project.title} on GitHub`}
                     className="flex items-center justify-center w-full py-4 px-5 bg-[#0E0E0C] text-white font-bold rounded-xl hover:bg-[#EA580C] transition-colors shadow-xs group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A1F]"
                   >
-                    <Github size={18} className="mr-2.5" aria-hidden="true" />
+                    <Github size="1.125rem" className="mr-2.5" aria-hidden="true" />
                     View Codebase
                   </a>
                 ) : (
@@ -198,7 +198,7 @@ export default function ProjectClientWrapper({ project }: { project: Project }) 
                     aria-label={`View live demo for ${project.title}`}
                     className="flex items-center justify-center w-full py-4 px-5 bg-[#FF6A1F] text-[#0E0E0C] font-bold rounded-xl hover:bg-[#EA580C] hover:text-white transition-colors shadow-xs group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A1F]"
                   >
-                    <ExternalLink size={18} className="mr-2.5" aria-hidden="true" />
+                    <ExternalLink size="1.125rem" className="mr-2.5" aria-hidden="true" />
                     Live Demo
                   </a>
                 )}
@@ -215,7 +215,7 @@ export default function ProjectClientWrapper({ project }: { project: Project }) 
                   </div>
                   <div className="flex items-center justify-between gap-2 font-bold text-[#0E0E0C] group-hover:text-[#EA580C] transition-colors">
                     <span>{nextProject.title}</span>
-                    <ArrowRight size={18} className="shrink-0 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+                    <ArrowRight size="1.125rem" className="shrink-0 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
                   </div>
                 </Link>
               )}

@@ -116,7 +116,7 @@ function Contact() {
     <div className="max-w-7xl mx-auto px-6 sm:px-12 py-20">
       <div className="grid lg:grid-cols-2 gap-16">
         {/* Contact Info */}
-        <div className="space-y-12">
+        <div className="min-w-0 space-y-12">
           <div>
             <h2 className="text-sm font-bold tracking-widest text-gray-400 uppercase mb-4">Contact</h2>
             <h3 className="heading-lg text-white mb-6">Let&apos;s start a conversation.</h3>
@@ -128,10 +128,10 @@ function Contact() {
           <div className="space-y-8">
             <div className="flex items-start">
               <Mail className="w-6 h-6 text-[#FF6A1F] mt-1 mr-4" aria-hidden="true" />
-              <div>
+              <div className="min-w-0">
                 <div className="text-sm text-gray-400 uppercase tracking-wide">Email</div>
                 <div className="flex items-center gap-3">
-                  <a href="mailto:raihanrabbani199@gmail.com" className="text-xl font-medium text-white hover:text-gray-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239] rounded-lg px-1 -mx-1">
+                  <a href="mailto:raihanrabbani199@gmail.com" className="min-w-0 break-all text-base sm:text-xl font-medium text-white hover:text-gray-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239] rounded-lg px-1 -mx-1">
                     raihanrabbani199@gmail.com
                   </a>
                   <button
@@ -163,7 +163,7 @@ function Contact() {
         </div>
 
         {/* Clean Form */}
-        <div className="bg-white rounded-2xl p-8 md:p-12 text-[#111111]">
+        <div className="min-w-0 bg-white rounded-2xl p-6 sm:p-8 md:p-12 text-[#111111]">
           <form ref={formRef} onSubmit={handleSubmit} onKeyDown={handleKeyDown} className="space-y-6">
             {/* Honeypot field for spam protection */}
             <div className="sr-only" aria-hidden="true">
@@ -249,7 +249,7 @@ function Contact() {
                     <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
 
                     {/* Keyboard Shortcut Hint */}
-                    <div id="submit-shortcut-hint" className="hidden sm:flex items-center ml-3 px-2 py-0.5 rounded text-[10px] font-medium bg-white/10 text-white/80 border border-white/20 transition-opacity opacity-0 group-hover:opacity-100 absolute right-6" aria-hidden="true">
+                    <div id="submit-shortcut-hint" className="hidden sm:flex items-center ml-3 px-2 py-0.5 rounded text-[0.625rem] font-medium bg-white/10 text-white/80 border border-white/20 transition-opacity opacity-0 group-hover:opacity-100 absolute right-6" aria-hidden="true">
                       <span>{modifierKey}</span>
                       <span className="mx-0.5">+</span>
                       <span>Enter</span>
