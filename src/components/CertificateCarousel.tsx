@@ -6,6 +6,8 @@ import { useRef } from 'react';
 interface CertificateItem {
     image: string;
     text: string;
+    /** Language of the title when it differs from the page (e.g. "id"), so screen readers pronounce it right */
+    lang?: string;
 }
 
 interface CertificateCarouselProps {
@@ -117,6 +119,7 @@ export default function CertificateCarousel({ items }: CertificateCarouselProps)
                             <Image
                                 src={item.image}
                                 alt={item.text}
+                                lang={item.lang}
                                 fill
                                 className="object-cover pointer-events-none"
                                 sizes="(max-width: 768px) 320px, 400px"
@@ -124,7 +127,7 @@ export default function CertificateCarousel({ items }: CertificateCarouselProps)
                             />
                         </div>
                         {/* Title */}
-                        <p className="mt-4 text-lg font-bold max-w-[17rem] sm:max-w-[20rem] md:max-w-[25rem]">
+                        <p lang={item.lang} className="mt-4 text-lg font-bold max-w-[17rem] sm:max-w-[20rem] md:max-w-[25rem]">
                             {item.text}
                         </p>
                     </div>

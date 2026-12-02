@@ -1,7 +1,7 @@
 # Roadmap Pengembangan Portofolio — Mohammad Raihan Rabbani
 
 > Dokumen ini berawal dari audit kode (`src/`, `public/`, `package.json`, `next.config.ts`) per 18 Nov 2026. Bagian 2 menggambarkan kondisi saat audit.
-> Status per 2 Des 2026: **halaman utama dan halaman detail proyek sudah ditata ulang dengan arah desain baru (lihat 3.0). Belum dirilis.**
+> Status per 2 Des 2026: **halaman utama dan halaman detail proyek sudah ditata ulang dengan arah desain baru (lihat 3.0). Audit performa, bundel, dan aksesibilitas pada build produksi lokal sudah dijalankan (lihat Fase 5). Belum dirilis.**
 
 ---
 
@@ -168,7 +168,7 @@ Ini unik untuk Anda, ringan (CSS/SVG, tanpa WebGL), dan langsung mengkomunikasik
 - [x] Pastikan tinggi tidak dipatok px (hapus `h-[500px]`), gunakan `min-h`, `aspect-ratio`, `clamp()`, dan `@media (prefers-reduced-motion: reduce)`.
 
 ### Fase 4 — Gerak dan Interaksi (±2–3 hari)
-> Hero sudah punya parallax scroll dan gerak mengikuti mouse (framer-motion). Daftar di bawah disusun untuk arah lama dan perlu ditinjau ulang.
+> Hero sudah punya parallax scroll dan gerak mengikuti mouse, digerakkan lewat variabel CSS (tanpa framer-motion, lihat Fase 5). Daftar di bawah disusun untuk arah lama dan perlu ditinjau ulang.
 
 - [ ] Intro hero (bounding-box memindai nama), reveal judul per kata dengan teks yang tetap bisa diakses.
 - [ ] Hover preview pada indeks proyek (desktop), tap state yang jelas di HP.
@@ -176,10 +176,13 @@ Ini unik untuk Anda, ringan (CSS/SVG, tanpa WebGL), dan langsung mengkomunikasik
 - [ ] Transisi halaman antar case study yang halus.
 
 ### Fase 5 — Performa, Aksesibilitas, SEO (±2 hari)
-- [ ] Audit Lighthouse (mobile) dan perbaiki sampai mencapai target.
-- [ ] Analisis bundle (`@next/bundle-analyzer`), buang `framer-motion` jika sudah tidak dipakai. JS awal menurut `next build` (2 Des 2026): 162 KB.
+- [x] Audit Lighthouse pada build produksi lokal (2 Des 2026, Lighthouse 13.6, mobile dengan simulasi CPU 4× lebih lambat). Performance mobile median **92,5** (6 run, rentang 87–98; sebelum perbaikan ±82), Accessibility / Best Practices / SEO **100**, LCP ±0,9–1,0 s, CLS 0,035, TBT median 344 ms (sebelumnya 660–980 ms). Desktop 100 / 100 / 100 / 100. Penyebab yang diperbaiki: animasi hero yang berjalan terus (kini berhingga dan baru mulai saat browser idle), `framer-motion` (dibuang), dan layout bagian bawah layar yang dihitung sekaligus (kini `content-visibility: auto`). Hasil antar-run naik-turun ±5 poin, dan sekali terukur 77 di luar pola. INP tidak bisa diukur di lab.
+- [ ] Sisa catatan Lighthouse yang sengaja belum dikerjakan karena dampaknya kecil: CSS 10 KB memblokir render ±160 ms (bisa dicoba `experimental.inlineCss`), "JavaScript lama" 11 KB berada di chunk runtime Next (bukan kode sendiri), dan CLS 0,035 akibat pertukaran font web (di bawah ambang 0,1).
+- [ ] Ulangi Lighthouse dan PageSpeed Insights pada domain publik setelah deploy (jalur Cloudflare Tunnel, kompresi, dan cache berbeda dari server lokal). Pertimbangkan `alternates.canonical` per halaman karena versi Vercel dan domain sendiri bisa sama-sama terindeks.
+- [x] Analisis bundle (`@next/bundle-analyzer`) dan buang `framer-motion`: gerak hero, navigasi, potret, dan carousel sekarang CSS + variabel CSS. JS awal halaman utama menurut `next build` turun dari 163 KB menjadi **119 KB** (target < 150 KB). Sisa chunk besar adalah runtime React/Next (53 KB + 46 KB) dan tidak bisa dikecilkan dari sisi aplikasi. Mengubah `browserslist` ke browser modern sudah dicoba dan tidak mengubah ukuran chunk, jadi tidak dipakai.
 - [x] `next/image` dengan `sizes`, `priority` hanya untuk gambar hero, lazy untuk sisanya.
-- [ ] A11y: kontras ≥ 4,5:1, fokus terlihat, struktur heading, label form, skip link, uji keyboard dan screen reader (verifikasi penuh di browser).
+- [x] A11y pada build produksi lokal (2 Des 2026), tolok ukur: aturan proyek (teks ≥ 4,5:1) dan WCAG 2.2 AA untuk sisanya. Kontras diukur sebagai pasangan teks/latar, fokus terlihat di semua kontrol, urutan Tab mengikuti urutan baca, label form, skip link, nama aksesibel (logo, tombol ikon, tautan CV), bahasa bagian berbahasa Indonesia (`lang="id"` pada judul sertifikat), target ≥ 24 px, dan animasi dibuat terbatas (≤ 5 detik, WCAG 2.2.2). Menu mobile ditutup dengan Escape dan fokus kembali ke tombolnya.
+- [ ] A11y yang belum bisa dinilai: pembaca layar (NVDA/VoiceOver), Safari dan Firefox, perangkat nyata, dan zoom Ctrl +/- sungguhan. Kekurangan yang diketahui dan disengaja: zoom desktop dikunci (WCAG 1.4.4 dan 1.4.10), lihat 3.0 dan bagian 6.
 - [x] SEO: metadata per halaman, `opengraph-image.tsx`, `sitemap.ts`, `robots.ts`, JSON-LD `Person`.
 - [ ] Mode gelap (opsional) dan toggle bahasa (Indonesia + Inggris).
 - [ ] Analytics ringan.
@@ -227,4 +230,4 @@ Ini unik untuk Anda, ringan (CSS/SVG, tanpa WebGL), dan langsung mengkomunikasik
 
 1. Jalankan deploy ke server sendiri mengikuti `docs/DEPLOY.md` (isi `.env` dengan domain dan `RESEND_API_KEY`).
 2. Rapikan PDF CV dan ganti cover proyek konseptual dengan screenshot asli setelah proyek di-deploy.
-3. Opsional: lanjut ke Fase 4/5 (toggle ID/EN, audit Lighthouse di browser nyata, Hugging Face Space untuk Deteksi-Daun-kopi).
+3. Opsional: lanjut ke Fase 4/5 (toggle ID/EN, Lighthouse dan PageSpeed ulang di domain publik, uji lintas browser dan perangkat nyata, Hugging Face Space untuk Deteksi-Daun-kopi).

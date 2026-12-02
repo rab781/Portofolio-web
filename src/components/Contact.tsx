@@ -4,7 +4,7 @@ import React, { useState, memo, useEffect, useRef } from "react";
 import { ArrowRight, CheckCircle, Loader2, Copy, Check, AlertCircle, ArrowUpRight } from "lucide-react";
 
 const FIELD_CLASS =
-  "w-full rounded-xl border-2 border-ink/20 bg-white px-4 py-3 text-ink placeholder:text-ink/65 transition-colors focus-visible:border-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink/20";
+  "w-full rounded-xl border-2 border-ink/60 bg-white px-4 py-3 text-ink placeholder:text-ink/65 transition-colors focus-visible:border-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink/20";
 
 const LABEL_CLASS = "mb-2 block text-sm font-bold";
 
@@ -322,7 +322,7 @@ function Contact() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Visit my ${link.name} profile (opens in a new tab)`}
-              className="group -mx-1 inline-flex items-center gap-1 rounded-sm px-1 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+              className="group -mx-1 -my-1 inline-flex items-center gap-1 rounded-sm px-1 py-1 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
             >
               <span>{link.name}</span>
               <ArrowUpRight

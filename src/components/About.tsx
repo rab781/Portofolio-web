@@ -41,7 +41,7 @@ export default function About() {
           href="/CV - Mohammad Raihan Rabbani.pdf"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Download Curriculum Vitae (opens in a new tab)"
+          aria-label="Download CV (PDF), opens in a new tab"
           className="btn mt-12 bg-ink text-paper hover:bg-black"
         >
           <span>Download CV (PDF)</span>

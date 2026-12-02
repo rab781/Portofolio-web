@@ -10,6 +10,9 @@ import Education from "@/components/Education";
 // Server component: renders all portfolio content directly into SSR/SSG HTML
 // so text, links, and contact details are immediately available without JS blocking.
 // Each wrapper owns its section colour; the components only lay out content.
+// Sections below the first screen are deferred (section-defer): the browser lays them out
+// when they come near the viewport. --defer-size is a rough height (phone first, then the
+// desktop layout from lg up) that is used only until the real height is known.
 export default function PageShell() {
   return (
     <HeroClient>
@@ -19,28 +22,28 @@ export default function PageShell() {
           <About />
         </div>
 
-        <div id="experience" className="section-shell section-overlap bg-leaf">
+        <div id="experience" className="section-shell section-overlap section-defer [--defer-size:130rem] lg:[--defer-size:69rem] bg-leaf">
           <Experience />
         </div>
 
-        <div id="education" className="section-shell section-overlap bg-paper">
+        <div id="education" className="section-shell section-overlap section-defer [--defer-size:100rem] lg:[--defer-size:60rem] bg-paper">
           <Education />
         </div>
 
-        <div id="certificates" className="section-shell section-overlap bg-sky">
+        <div id="certificates" className="section-shell section-overlap section-defer [--defer-size:43rem] lg:[--defer-size:52rem] bg-sky">
           <Certificates />
         </div>
 
-        <div id="skills" className="section-shell section-overlap bg-ink text-paper">
+        <div id="skills" className="section-shell section-overlap section-defer [--defer-size:95rem] lg:[--defer-size:72rem] bg-ink text-paper">
           <Skills />
         </div>
 
-        <div id="projects" className="section-shell section-overlap bg-paper">
+        <div id="projects" className="section-shell section-overlap section-defer [--defer-size:360rem] lg:[--defer-size:240rem] bg-paper">
           <Projects />
         </div>
 
         {/* Contact closes the page, so it needs less bottom padding */}
-        <div id="contact" className="section-shell section-overlap bg-sun !pb-10">
+        <div id="contact" className="section-shell section-overlap section-defer [--defer-size:95rem] lg:[--defer-size:55rem] bg-sun !pb-10">
           <Contact />
         </div>
       </div>

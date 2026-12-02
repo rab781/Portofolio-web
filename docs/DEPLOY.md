@@ -11,6 +11,7 @@ pengunjung → Cloudflare → cloudflared (di server) → 127.0.0.1:3000 → con
 - Container memakai server Next.js mode standalone dan hanya membuka port 3000 di localhost. Internet hanya lewat tunnel.
 - Tidak ada database. Satu-satunya data yang disimpan adalah cache gambar (volume `next-cache`).
 - Form kontak mengirim email lewat Resend, jadi container perlu akses internet keluar.
+- Tiga font (Bricolage Grotesque, Inter, JetBrains Mono) diunduh dari Google Fonts **saat build**, lalu disajikan dari server sendiri. Pengunjung tidak menghubungi Google, tetapi mesin yang menjalankan `docker compose build` harus bisa membuka `fonts.googleapis.com`.
 
 ## 2. Prasyarat
 
@@ -127,6 +128,7 @@ volumes:
 |---|---|---|
 | Build berhenti dengan "Isi NEXT_PUBLIC_SITE_URL di file .env" | `.env` belum ada atau variabelnya kosong | Isi `.env` |
 | Error "env file ... .env not found" | `.env` belum dibuat | `Copy-Item .env.example .env` |
+| Build gagal di tahap font (error dari `next/font/google`) | Unduhan font dari Google Fonts terputus atau diblokir saat build. Pernah terjadi sekali saat build lokal dan berhasil pada percobaan kedua | Ulangi `docker compose build`. Jika terus gagal, cek koneksi atau DNS mesin build |
 | Form kontak membalas 503 | `RESEND_API_KEY` kosong | Isi di `.env`, lalu `docker compose up -d` (tanpa build ulang) |
 | Form kontak membalas 502 | Resend menolak: key salah, pengirim belum terverifikasi, atau kuota habis | `docker compose logs` memuat jawaban Resend |
 | Sitemap atau robots menunjuk domain lama | `NEXT_PUBLIC_SITE_URL` diganti tanpa build ulang | `docker compose build`, lalu `up -d` |

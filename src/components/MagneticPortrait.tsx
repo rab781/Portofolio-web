@@ -2,25 +2,13 @@
 
 import React, { useRef, useEffect } from "react";
 import Image from "next/image";
-import { motion, useMotionValue, useSpring, useTransform , SpringOptions } from "framer-motion";
-
-// ⚡ Bolt: Hoist static springConfig object outside the component body
-// to prevent unnecessary object allocation on every render.
-const SPRING_CONFIG: SpringOptions = { damping: 20, stiffness: 300, mass: 0.5 };
 
 export default function MagneticPortrait() {
     const ref = useRef<HTMLDivElement>(null);
+    const tiltRef = useRef<HTMLDivElement>(null);
     const rectRef = useRef<{ width: number; height: number; left: number; top: number } | null>(null);
     const rafIdRef = useRef<number | null>(null);
     const hoveringRef = useRef(false);
-
-    // Motion values for mouse position
-    const x = useMotionValue(0);
-    const y = useMotionValue(0);
-
-    // Spring physics for smooth tilt
-    const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [7, -7]), SPRING_CONFIG);
-    const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-7, 7]), SPRING_CONFIG);
 
     // ⚡ Bolt: Use a ref to track whether a requestAnimationFrame is queued and store latest coords
     const ticking = useRef(false);
@@ -34,6 +22,14 @@ export default function MagneticPortrait() {
         window.addEventListener("resize", handleResize);
         return () => window.removeEventListener("resize", handleResize);
     }, []);
+
+    // The tilt itself is CSS (.portrait-tilt): this only hands it the pointer position
+    const setTilt = (x: number, y: number) => {
+        const tilt = tiltRef.current;
+        if (!tilt) return;
+        tilt.style.setProperty("--tilt-x", x.toFixed(3));
+        tilt.style.setProperty("--tilt-y", y.toFixed(3));
+    };
 
     const updateRect = () => {
         if (!ref.current) return;
@@ -89,8 +85,7 @@ export default function MagneticPortrait() {
                 const xPct = (mouseX / width) - 0.5;
                 const yPct = (mouseY / height) - 0.5;
 
-                x.set(xPct);
-                y.set(yPct);
+                setTilt(xPct, yPct);
                 ticking.current = false;
                 rafIdRef.current = null;
             });
@@ -110,12 +105,11 @@ export default function MagneticPortrait() {
             rafIdRef.current = null;
         }
         ticking.current = false;
-        x.set(0);
-        y.set(0);
+        setTilt(0, 0);
     };
 
     return (
-        <motion.div
+        <div
             ref={ref}
             onMouseEnter={handleMouseEnter}
             onMouseMove={handleMouseMove}
@@ -125,13 +119,10 @@ export default function MagneticPortrait() {
         >
             {/* Arched colour panel that tilts toward the pointer */}
             {/* ⚡ Bolt: pointer-events-none ensures mouse events always target the parent, making offsetX reliable */}
-            <motion.div
-                style={{
-                    rotateX,
-                    rotateY,
-                    transformStyle: "preserve-3d",
-                }}
-                className="relative w-full h-full overflow-hidden rounded-t-full rounded-b-[2rem] bg-tangerine pointer-events-none"
+            <div
+                ref={tiltRef}
+                style={{ transformStyle: "preserve-3d" }}
+                className="portrait-tilt relative w-full h-full overflow-hidden rounded-t-full rounded-b-[2rem] bg-tangerine pointer-events-none"
             >
                 <Image
                     src="/cartoon-pose.png"
@@ -140,7 +131,7 @@ export default function MagneticPortrait() {
                     sizes="(max-width: 1023px) 80vw, 24rem"
                     className="origin-bottom scale-[1.18] object-contain object-bottom pointer-events-none"
                 />
-            </motion.div>
-        </motion.div>
+            </div>
+        </div>
     );
 }

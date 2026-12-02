@@ -128,7 +128,7 @@ h1, h2, h3, h4, h5, h6 {
 
   /* Pill button with a round icon chip on the right */
   .btn {
-    @apply inline-flex items-center gap-3 rounded-2xl py-2 pl-5 pr-2 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink/50;
+    @apply inline-flex items-center gap-3 rounded-2xl py-2 pl-5 pr-2 font-semibold transition-colors outline-ink focus-visible:outline-4 focus-visible:outline-offset-2;
   }
 
   .btn-icon {
@@ -158,16 +158,53 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* Hero character motion: transform only, so nothing is hidden if it never runs */
+/* Sections below the first screen are laid out and painted when they come near the viewport.
+   --defer-size is a rough height used until the real one is known. Browsers without
+   content-visibility simply ignore both lines. */
+.section-defer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--defer-size, 60rem);
+}
+
+/* Hero motion, transform and opacity only, so nothing is hidden if it never runs.
+   - Entrance effects run once while the page loads.
+   - Ambient motion starts after the page is idle (.hero-alive) and stops by itself within five
+     seconds, so it never competes with loading and needs no pause control (WCAG 2.2.2).
+   - Scroll, pointer and tilt effects are driven by CSS variables the visitor's input sets. */
 @media (prefers-reduced-motion: no-preference) {
   .anim-line { animation: line-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; }
   .anim-focus { animation: focus-in 1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
   .anim-rise { animation: rise 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards; }
-  .anim-breathe { animation: breathe 3.2s ease-in-out infinite alternate; }
-  .anim-nod { animation: nod 2.8s ease-in-out infinite alternate; }
-  .anim-wave { animation: wave 2.6s ease-in-out infinite; transform-origin: 262px 180px; }
-  .anim-type { animation: type 0.45s ease-in-out infinite alternate; }
-  .anim-blink { animation: blink 4.5s infinite; transform-box: fill-box; transform-origin: center; }
+
+  .hero-alive .anim-breathe { animation: breathe 2.4s ease-in-out 2 alternate; }
+  .hero-alive .anim-nod { animation: nod 2.4s ease-in-out 2 alternate; }
+  .hero-alive .anim-wave { animation: wave 2.4s ease-in-out 2; transform-origin: 262px 180px; }
+  .hero-alive .anim-type { animation: type 0.45s ease-in-out 10 alternate; }
+  .hero-alive .anim-blink { animation: blink 2.2s 2; transform-box: fill-box; transform-origin: center; }
+
+  .hero-text {
+    transform: translateY(calc(var(--hero-p, 0) * 70%));
+    opacity: max(0, calc(1 - var(--hero-p, 0) / 0.7));
+  }
+  .hero-character {
+    transform: translateY(calc(var(--hero-p, 0) * -14%)) scale(calc(1 + var(--hero-p, 0) * 0.18));
+    transform-origin: bottom center;
+  }
+  .hero-lean {
+    transform: rotate(calc(var(--hero-look-x, 0) * 3deg));
+    transform-origin: bottom center;
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .hero-lens { transform: scale(calc(1 + var(--hero-p, 0) * 0.35)); }
+  .hero-pupils {
+    transform: translate(calc(var(--hero-look-x, 0) * 6px), calc(var(--hero-look-y, 0) * 4px));
+    transition: transform 0.25s ease-out;
+  }
+
+  .portrait-tilt {
+    transform: rotateX(calc(var(--tilt-y, 0) * -14deg)) rotateY(calc(var(--tilt-x, 0) * 14deg));
+    transition: transform 0.25s ease-out;
+  }
 }
 
 @keyframes line-in { from { transform: translateY(0.4em) rotate(2deg); } }

@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useEffect, memo } from "react";
+import { useState, useEffect, useRef, memo } from "react";
 import { FileDown, Menu, X } from "lucide-react";
-import { useScroll, useMotionValueEvent } from "framer-motion";
 
 const navLinks = [
   { href: "#home", label: "Home" },
@@ -18,17 +17,24 @@ function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
-  const { scrollY } = useScroll();
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setScrolled(latest > 20);
-  });
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 20);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
       const handleEsc = (e: KeyboardEvent) => {
-        if (e.key === "Escape") setIsOpen(false);
+        if (e.key === "Escape") {
+          setIsOpen(false);
+          // The focused link disappears with the menu, so hand focus back to the button
+          menuButtonRef.current?.focus();
+        }
       };
       window.addEventListener("keydown", handleEsc);
       return () => {
@@ -67,7 +73,7 @@ function Navigation() {
     <div className="fixed top-4 md:top-5 left-0 right-0 z-50 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto flex items-start gap-3">
       <nav
-        className={`flex-1 min-w-0 transition-all duration-300 rounded-2xl bg-white text-[#1E2A26] ${
+        className={`flex-1 min-w-0 transition-all duration-300 rounded-2xl bg-white text-ink ${
           scrolled ? "py-3 shadow-lg" : "py-4"
         }`}
       >
@@ -76,11 +82,11 @@ function Navigation() {
             {/* Logo */}
             <a
               href="#home"
-              aria-label="Home"
-              className="flex items-center space-x-2 group z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A33] rounded-lg"
+              aria-label="RAB. Home"
+              className="flex items-center space-x-2 group z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 rounded-lg"
             >
-              <span className="text-xl sm:text-2xl font-bold tracking-tight text-[#0E0E0C] group-hover:text-[#1E2A26] transition-colors">
-                RAB<span className="text-[#FF7A33]">.</span>
+              <span className="text-xl sm:text-2xl font-bold tracking-tight text-ink transition-colors">
+                RAB<span className="text-tangerine">.</span>
               </span>
             </a>
 
@@ -93,10 +99,10 @@ function Navigation() {
                     key={link.href}
                     href={link.href}
                     aria-current={isActive ? "true" : undefined}
-                    className={`px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A33] ${
+                    className={`px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${
                       isActive
-                        ? "bg-[#1E2A26] text-white"
-                        : "text-gray-600 hover:text-[#1E2A26] hover:bg-gray-100/70"
+                        ? "bg-ink text-white"
+                        : "text-gray-600 hover:text-ink hover:bg-gray-100/70"
                     }`}
                   >
                     {link.label}
@@ -108,8 +114,9 @@ function Navigation() {
             {/* Mobile menu button */}
             <div className="lg:hidden">
               <button
+                ref={menuButtonRef}
                 onClick={() => setIsOpen((prevIsOpen) => !prevIsOpen)}
-                className="text-gray-900 p-2 hover:bg-gray-100 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A33]"
+                className="text-gray-900 p-2 hover:bg-gray-100 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
                 aria-label={isOpen ? "Close menu" : "Open menu"}
                 title={isOpen ? "Close menu" : "Open menu"}
                 aria-expanded={isOpen}
@@ -136,10 +143,10 @@ function Navigation() {
                     key={link.href}
                     href={link.href}
                     aria-current={isActive ? "true" : undefined}
-                    className={`block px-4 py-3 rounded-xl text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A33] ${
+                    className={`block px-4 py-3 rounded-xl text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${
                       isActive
-                        ? "bg-[#1E2A26] text-white"
-                        : "text-gray-700 hover:text-[#1E2A26] hover:bg-gray-50"
+                        ? "bg-ink text-white"
+                        : "text-gray-700 hover:text-ink hover:bg-gray-50"
                     }`}
                     onClick={() => setIsOpen(false)}
                   >
@@ -156,12 +163,12 @@ function Navigation() {
           href="/CV - Mohammad Raihan Rabbani.pdf"
           target="_blank"
           rel="noopener noreferrer"
-          className={`hidden xl:flex items-center gap-3 rounded-2xl bg-white pl-5 pr-3 text-sm font-semibold text-[#1E2A26] transition-all duration-300 hover:bg-[#FFF6E8] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1E2A26] ${
+          className={`hidden xl:flex items-center gap-3 rounded-2xl bg-white pl-5 pr-3 text-sm font-semibold text-ink transition-all duration-300 hover:bg-paper focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink ${
             scrolled ? "py-3.5 shadow-lg" : "py-[1.125rem]"
           }`}
         >
           Resume
-          <span className="grid place-items-center w-8 h-8 rounded-full bg-[#FFD23F]">
+          <span className="grid place-items-center w-8 h-8 rounded-full bg-sun">
             <FileDown className="w-4 h-4" aria-hidden="true" />
           </span>
         </a>

@@ -1,7 +1,6 @@
-import { motion, type MotionValue } from "framer-motion";
-
 // The single hero character. It is a placeholder drawn in SVG: to use your own
-// artwork, replace the contents of this component and keep its props optional.
+// artwork, replace the contents of this component. HeroClient drives the pupils
+// (.hero-pupils) and the other motion classes through CSS variables.
 
 const INK = "#1E2A26";
 const PAPER = "#FFF6E8";
@@ -11,13 +10,7 @@ const SKIN_SHADE = "#D18E62";
 const HOODIE = "#5BC0EB";
 const HOODIE_SHADE = "#3AA3D3";
 
-interface HeroSceneProps {
-  /** Pupil offset in SVG units, driven by the pointer */
-  lookX?: MotionValue<number>;
-  lookY?: MotionValue<number>;
-}
-
-export default function HeroScene({ lookX, lookY }: HeroSceneProps) {
+export default function HeroScene() {
   return (
     <svg viewBox="0 0 400 340" className="w-full h-auto overflow-visible" aria-hidden="true" focusable="false">
       <ellipse cx="200" cy="318" rx="170" ry="16" fill={INK} opacity="0.2" />
@@ -57,12 +50,12 @@ export default function HeroScene({ lookX, lookY }: HeroSceneProps) {
               <rect x="208" y="80" width="37" height="31" rx="14" />
             </g>
             <path d="M194 92C199 88 203 88 208 92M157 92L148 90M245 92L253 90" stroke={INK} strokeWidth="4.5" strokeLinecap="round" fill="none" />
-            <motion.g style={{ x: lookX, y: lookY }}>
+            <g className="hero-pupils">
               <g className="anim-blink" fill={INK}>
                 <circle cx="176" cy="96" r="5.5" />
                 <circle cx="226" cy="96" r="5.5" />
               </g>
-            </motion.g>
+            </g>
             <path d="M201 100C199 108 196 112 202 114" stroke={SKIN_SHADE} strokeWidth="4" strokeLinecap="round" fill="none" />
             <path d="M184 123C190 136 213 136 220 122Z" fill={INK} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
             <path d="M188 125H216" stroke={PAPER} strokeWidth="3.5" strokeLinecap="round" />

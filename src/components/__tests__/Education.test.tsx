@@ -2,19 +2,6 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import Education from '../Education';
 
-// Mock IntersectionObserver for framer-motion whileInView
-class MockIntersectionObserver {
-  observe = jest.fn();
-  disconnect = jest.fn();
-  unobserve = jest.fn();
-}
-
-Object.defineProperty(window, 'IntersectionObserver', {
-  writable: true,
-  configurable: true,
-  value: MockIntersectionObserver,
-});
-
 describe('Education Component', () => {
   it('renders Universitas Jember Information Systems details and GPA', () => {
     render(<Education />);

@@ -1,7 +1,6 @@
 'use client';
 
-import { useRef } from "react";
-import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import Navigation from "@/components/Navigation";
 import ScrollToTop from "@/components/ScrollToTop";
 import HeroScene from "@/components/HeroScene";
@@ -9,8 +8,6 @@ import HeroScene from "@/components/HeroScene";
 interface HeroClientProps {
   children: React.ReactNode;
 }
-
-const POINTER_SPRING = { stiffness: 120, damping: 18 };
 
 // Largest first, so each smaller and lighter ring sits on top
 const LENS_RINGS = [
@@ -21,36 +18,85 @@ const LENS_RINGS = [
 
 export default function HeroClient({ children }: HeroClientProps) {
   const heroRef = useRef<HTMLElement>(null);
-  const reduceMotion = useReducedMotion();
+  // Ambient character motion waits until the page is idle, so it never competes with loading
+  const [alive, setAlive] = useState(false);
 
-  // Scroll parallax. Progress is a 0-1 ratio, so it is unaffected by zoom.
-  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const textY = useTransform(scrollYProgress, [0, 1], ["0%", reduceMotion ? "0%" : "70%"]);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.7], [1, reduceMotion ? 1 : 0]);
-  const characterY = useTransform(scrollYProgress, [0, 1], ["0%", reduceMotion ? "0%" : "-14%"]);
-  const characterScale = useTransform(scrollYProgress, [0, 1], [1, reduceMotion ? 1 : 1.18]);
-  const lensScale = useTransform(scrollYProgress, [0, 1], [1, reduceMotion ? 1 : 1.35]);
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
 
-  // The character looks and leans toward a mouse pointer (-1 to 1 on each axis)
-  const pointerX = useSpring(useMotionValue(0), POINTER_SPRING);
-  const pointerY = useSpring(useMotionValue(0), POINTER_SPRING);
-  const lookX = useTransform(pointerX, [-1, 1], [-6, 6]);
-  const lookY = useTransform(pointerY, [-1, 1], [-4, 4]);
-  const lean = useTransform(pointerX, [-1, 1], [-3, 3]);
+    // requestIdleCallback is missing in Safari, so fall back to a short timer there
+    const hasIdle = typeof window.requestIdleCallback === "function";
+    const startAmbient = () => setAlive(true);
+    const idleId = hasIdle
+      ? window.requestIdleCallback(startAmbient, { timeout: 2000 })
+      : window.setTimeout(startAmbient, 1200);
 
-  const handlePointerMove = (event: React.PointerEvent<HTMLElement>) => {
-    if (reduceMotion || event.pointerType !== "mouse") return;
-    pointerX.set((event.clientX / window.innerWidth) * 2 - 1);
-    pointerY.set((event.clientY / window.innerHeight) * 2 - 1);
-  };
+    const stop = () => {
+      if (hasIdle) window.cancelIdleCallback(idleId);
+      else window.clearTimeout(idleId);
+    };
 
-  const resetPointer = () => {
-    pointerX.set(0);
-    pointerY.set(0);
-  };
+    // Reduced motion: the CSS leaves the hero still, so no listeners are needed
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return stop;
+
+    // Scroll parallax. Progress is a 0-1 ratio of the hero's own height, so zoom does not change it.
+    let heroHeight = 1;
+    let progress = -1;
+    let scrollFrame = 0;
+    const applyScroll = () => {
+      scrollFrame = 0;
+      const next = Math.min(1, Math.max(0, window.scrollY / heroHeight));
+      if (next === progress) return;
+      progress = next;
+      hero.style.setProperty("--hero-p", next.toFixed(3));
+    };
+    const onScroll = () => {
+      if (!scrollFrame) scrollFrame = window.requestAnimationFrame(applyScroll);
+    };
+    const resizeObserver = new ResizeObserver(() => {
+      heroHeight = hero.offsetHeight || 1;
+      applyScroll();
+    });
+    resizeObserver.observe(hero);
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    // The character looks and leans toward a mouse pointer (-1 to 1 on each axis)
+    let look = { x: 0, y: 0 };
+    let pointerFrame = 0;
+    const applyPointer = () => {
+      pointerFrame = 0;
+      hero.style.setProperty("--hero-look-x", look.x.toFixed(3));
+      hero.style.setProperty("--hero-look-y", look.y.toFixed(3));
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      look = {
+        x: (event.clientX / window.innerWidth) * 2 - 1,
+        y: (event.clientY / window.innerHeight) * 2 - 1,
+      };
+      if (!pointerFrame) pointerFrame = window.requestAnimationFrame(applyPointer);
+    };
+    const onPointerLeave = () => {
+      look = { x: 0, y: 0 };
+      if (!pointerFrame) pointerFrame = window.requestAnimationFrame(applyPointer);
+    };
+    hero.addEventListener("pointermove", onPointerMove, { passive: true });
+    hero.addEventListener("pointerleave", onPointerLeave);
+
+    return () => {
+      stop();
+      resizeObserver.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      hero.removeEventListener("pointermove", onPointerMove);
+      hero.removeEventListener("pointerleave", onPointerLeave);
+      if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
+      if (pointerFrame) window.cancelAnimationFrame(pointerFrame);
+    };
+  }, []);
 
   return (
-    <div className="relative min-h-screen bg-[#FFF6E8] text-[#1E2A26] selection:bg-[#FFD23F] selection:text-[#1E2A26]">
+    <div className="relative min-h-screen bg-paper text-ink selection:bg-sun selection:text-ink">
       <Navigation />
       <ScrollToTop />
 
@@ -59,12 +105,10 @@ export default function HeroClient({ children }: HeroClientProps) {
         <section
           ref={heroRef}
           id="home"
-          onPointerMove={handlePointerMove}
-          onPointerLeave={resetPointer}
-          className="relative min-h-[100svh] flex flex-col bg-[#FF7A33] pt-32 stage:pt-[7rem] overflow-hidden"
+          className={`relative min-h-[100svh] flex flex-col bg-tangerine pt-32 stage:pt-[7rem] overflow-hidden ${alive ? "hero-alive" : ""}`}
         >
           {/* Background: flat rings closing in on the character, like a lens finding focus */}
-          <motion.div style={{ scale: lensScale }} className="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <div className="hero-lens absolute inset-0 pointer-events-none" aria-hidden="true">
             {LENS_RINGS.map((ring) => (
               <div
                 key={ring.color}
@@ -73,9 +117,9 @@ export default function HeroClient({ children }: HeroClientProps) {
                 <div className="anim-focus w-full h-full rounded-full" style={{ backgroundColor: ring.color, animationDelay: ring.delay }} />
               </div>
             ))}
-          </motion.div>
+          </div>
 
-          <motion.div style={{ y: textY, opacity: textOpacity }} className="relative my-auto w-full px-5 text-center">
+          <div className="hero-text relative my-auto w-full px-5 text-center">
             <h1 className="hero-title">
               <span className="anim-line block">Mohammad</span>{" "}
               <span className="anim-line block [animation-delay:0.12s]">Raihan Rabbani</span>
@@ -83,20 +127,17 @@ export default function HeroClient({ children }: HeroClientProps) {
             <p className="mt-6 mx-auto max-w-[44rem] stage:max-w-[56rem] text-balance text-lg sm:text-2xl font-medium leading-snug">
               AI engineer teaching machines to see, from leaf disease to road damage. Open to internships.
             </p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            style={{ y: characterY, scale: characterScale }}
-            className="relative z-10 mx-auto w-[min(80vw,22rem)] stage:w-[23rem] pt-4 stage:pt-0 origin-bottom"
-          >
-            <motion.div style={{ rotate: lean }} className="origin-bottom">
+          <div className="hero-character relative z-10 mx-auto w-[min(80vw,22rem)] stage:w-[23rem] pt-4 stage:pt-0">
+            <div className="hero-lean">
               <div className="anim-rise">
-                <HeroScene lookX={lookX} lookY={lookY} />
+                <HeroScene />
               </div>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
 
-          {/* Ground wave that hands over to the next (white) section */}
+          {/* Ground wave that hands over to the next (cream) section */}
           <svg
             viewBox="0 0 1440 120"
             preserveAspectRatio="none"
