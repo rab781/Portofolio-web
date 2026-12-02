@@ -1,6 +1,6 @@
 # Deploy ke Server Sendiri
 
-> Disiapkan 2 Des 2026. **Image belum pernah di-build dengan konfigurasi ini** karena Docker Desktop tidak menyala saat disiapkan. Jalankan langkah 4 dan 5 lalu cek hasilnya sebelum menganggapnya siap.
+> Disiapkan 2 Des 2026. Build image sudah dicoba di mesin lokal pada hari yang sama dengan alamat situs contoh: build berhasil (±295 MB), halaman baru tampil, proses berjalan sebagai pengguna non-root, dan healthcheck `healthy`. **Belum diuji:** build dengan `.env` asli, pengiriman email lewat Resend, dan akses lewat Cloudflare Tunnel. Jalankan langkah 4 dan 5 lalu cek hasilnya sebelum menganggapnya siap.
 
 ## 1. Gambaran
 
@@ -50,9 +50,10 @@ Setelah sekitar 30 detik, `docker compose ps` harus menampilkan status `healthy`
 
 Ganti `domain-anda` dengan domain publik.
 
-- [ ] `curl -I http://127.0.0.1:3000/` membalas `200`.
-- [ ] `curl -s https://domain-anda/robots.txt` memuat `Sitemap: https://domain-anda/sitemap.xml`. Jika menunjuk domain lain, `NEXT_PUBLIC_SITE_URL` salah atau image belum di-build ulang.
+- [ ] `curl.exe -I http://127.0.0.1:3000/` membalas `200`. (Di PowerShell tulis `curl.exe`; `curl` saja adalah alias `Invoke-WebRequest` dan tidak mengenal opsi ini.)
+- [ ] `curl.exe -s https://domain-anda/robots.txt` memuat `Sitemap: https://domain-anda/sitemap.xml`. Jika menunjuk domain lain, `NEXT_PUBLIC_SITE_URL` salah atau image belum di-build ulang.
 - [ ] Halaman utama, satu halaman proyek, dan PDF CV terbuka dari domain publik.
+- [ ] PDF CV yang tayang sama dengan yang ada di `public/`: `Content-Length` dari `curl.exe -sI "https://domain-anda/CV%20-%20Mohammad%20Raihan%20Rabbani.pdf"` harus sama dengan `(Get-Item "public/CV - Mohammad Raihan Rabbani.pdf").Length`. Berkas di `public/` ikut tertanam di image, jadi mengganti PDF-nya butuh `docker compose up -d --build`.
 - [ ] Satu pesan dari form kontak berhasil terkirim dan masuk ke `CONTACT_TO_EMAIL`.
 - [ ] Tempel domain di WhatsApp atau LinkedIn dan cek gambar pratinjaunya (cache pratinjau bisa lama).
 - [ ] `docker compose logs --tail 50` tidak memuat error yang berulang.
@@ -132,5 +133,6 @@ volumes:
 | Form kontak membalas 503 | `RESEND_API_KEY` kosong | Isi di `.env`, lalu `docker compose up -d` (tanpa build ulang) |
 | Form kontak membalas 502 | Resend menolak: key salah, pengirim belum terverifikasi, atau kuota habis | `docker compose logs` memuat jawaban Resend |
 | Sitemap atau robots menunjuk domain lama | `NEXT_PUBLIC_SITE_URL` diganti tanpa build ulang | `docker compose build`, lalu `up -d` |
+| Situs masih tampil versi lama setelah kode diperbarui | `docker compose up -d` tanpa `--build` memakai ulang image lama. Bisa juga cache browser atau Cloudflare | `docker compose up -d --build`, lalu Ctrl+F5. Jika domain publik masih lama, kosongkan cache di Cloudflare. Cek versi yang jalan dengan `curl.exe -s http://127.0.0.1:3000/`. Berkas di `public/` (misalnya PDF CV) juga tertanam di image, jadi menggantinya butuh `--build` |
 | Container `unhealthy` | Server gagal berjalan | `docker compose logs` |
 | Gambar lambat pada kunjungan pertama | Cache gambar masih kosong | Normal, terisi setelah dikunjungi |
