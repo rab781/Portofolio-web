@@ -12,7 +12,7 @@ pengunjung → Cloudflare → cloudflared (di server) → 127.0.0.1:3000 → con
 - Alamat lama di Vercel (`mohammad-raihan-rabbani.vercel.app`) masih di-deploy otomatis dari `master`, tetapi `next.config.ts` mengalihkannya permanen (308) ke domain sendiri. Aturan itu hanya cocok dengan host Vercel tersebut, jadi tidak berlaku di domain sendiri, di localhost, maupun di preview Vercel lain.
 - Tidak ada database. Satu-satunya data yang disimpan adalah cache gambar (volume `next-cache`).
 - Form kontak mengirim email lewat Resend, jadi container perlu akses internet keluar.
-- Tiga font (Bricolage Grotesque, Inter, JetBrains Mono) diunduh dari Google Fonts **saat build**, lalu disajikan dari server sendiri. Pengunjung tidak menghubungi Google, tetapi mesin yang menjalankan `docker compose build` harus bisa membuka `fonts.googleapis.com`.
+- Tiga font (Bricolage Grotesque, Inter, JetBrains Mono) disimpan di repo (`src/app/fonts/`) dan disajikan dari server sendiri. Tidak ada unduhan font saat build, dan pengunjung tidak menghubungi Google.
 
 ## 2. Prasyarat
 
@@ -130,7 +130,6 @@ volumes:
 |---|---|---|
 | Build berhenti dengan "Isi NEXT_PUBLIC_SITE_URL di file .env" | `.env` belum ada atau variabelnya kosong | Isi `.env` |
 | Error "env file ... .env not found" | `.env` belum dibuat | `Copy-Item .env.example .env` |
-| Build gagal di tahap font (error dari `next/font/google`) | Unduhan font dari Google Fonts terputus atau diblokir saat build. Pernah terjadi sekali saat build lokal dan berhasil pada percobaan kedua | Ulangi `docker compose build`. Jika terus gagal, cek koneksi atau DNS mesin build |
 | Form kontak membalas 503 | `RESEND_API_KEY` kosong | Isi di `.env`, lalu `docker compose up -d` (tanpa build ulang) |
 | Form kontak membalas 502 | Resend menolak: key salah, pengirim belum terverifikasi, atau kuota habis | `docker compose logs` memuat jawaban Resend |
 | Email dari form masuk folder spam | Pengirim `onboarding@resend.dev` adalah domain uji bersama milik Resend, dan domain sendiri belum punya SPF, DKIM, dan DMARC | Verifikasi domain di Resend dan tambahkan record yang diminta di DNS (di Cloudflare, mode DNS only). Isi `RESEND_FROM_EMAIL=Portfolio Contact <contact@domain-anda>`, lalu `docker compose up -d --force-recreate` (tanpa build ulang). Di `rab.my.id` langkah ini sudah cukup: pesan uji masuk Inbox Gmail (2 Des 2026) walau belum ada DMARC. Disarankan menambahkan TXT `_dmarc` berisi `v=DMARC1; p=none;` (hanya memantau). Jika pesan masih masuk spam, buat filter Gmail untuk pengirim itu dengan subjek `[Portfolio]` dan opsi "Jangan pernah mengirimnya ke Spam" |
