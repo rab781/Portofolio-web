@@ -1,7 +1,7 @@
 # Roadmap Pengembangan Portofolio — Mohammad Raihan Rabbani
 
 > Dokumen ini berawal dari audit kode (`src/`, `public/`, `package.json`, `next.config.ts`) per 18 Nov 2026. Bagian 2 menggambarkan kondisi saat audit.
-> Status per 2 Des 2026: **halaman utama sudah ditata ulang dengan arah desain baru (lihat 3.0). Belum dirilis.** Halaman detail proyek masih memakai gaya lama.
+> Status per 2 Des 2026: **halaman utama dan halaman detail proyek sudah ditata ulang dengan arah desain baru (lihat 3.0). Belum dirilis.**
 
 ---
 
@@ -224,7 +224,6 @@ Ini unik untuk Anda, ringan (CSS/SVG, tanpa WebGL), dan langsung mengkomunikasik
 
 ## 7. Langkah Berikutnya
 
-1. Tata ulang halaman detail proyek (`/projects/[slug]`) dengan gaya 3.0.
-2. Deploy ke server sendiri dan pasang `RESEND_API_KEY` (lihat Fase 6).
-3. Rapikan PDF CV dan ganti cover proyek konseptual dengan screenshot asli setelah proyek di-deploy.
-4. Opsional: lanjut ke Fase 4/5 (toggle ID/EN, audit Lighthouse di browser nyata, Hugging Face Space untuk Deteksi-Daun-kopi).
+1. Deploy ke server sendiri dan pasang `RESEND_API_KEY` (lihat Fase 6).
+2. Rapikan PDF CV dan ganti cover proyek konseptual dengan screenshot asli setelah proyek di-deploy.
+3. Opsional: lanjut ke Fase 4/5 (toggle ID/EN, audit Lighthouse di browser nyata, Hugging Face Space untuk Deteksi-Daun-kopi).
