@@ -1,7 +1,7 @@
 # Roadmap Pengembangan Portofolio — Mohammad Raihan Rabbani
 
 > Dokumen ini berawal dari audit kode (`src/`, `public/`, `package.json`, `next.config.ts`) per 18 Nov 2026. Bagian 2 menggambarkan kondisi saat audit.
-> Status per 2 Des 2026: **halaman utama dan halaman detail proyek sudah ditata ulang dengan arah desain baru (lihat 3.0). Audit performa, bundel, dan aksesibilitas pada build produksi lokal sudah dijalankan (lihat Fase 5). Belum dirilis.**
+> Status per 2 Des 2026: **halaman utama dan halaman detail proyek sudah ditata ulang dengan arah desain baru (lihat 3.0). Audit performa, bundel, dan aksesibilitas pada build produksi lokal sudah dijalankan (lihat Fase 5). Sudah berjalan di https://rab.my.id lewat Docker dan Cloudflare Tunnel (2 Des 2026).**
 
 ---
 
@@ -146,8 +146,9 @@ Ini unik untuk Anda, ringan (CSS/SVG, tanpa WebGL), dan langsung mengkomunikasik
 
 **Masih butuh input (untuk tahap rilis/demo):**
 - [ ] Kumpulkan screenshot asli / bukti deployment proyek (saat ini memakai ilustrasi konseptual WebP sementara) serta demo Hugging Face Spaces untuk Deteksi-Daun-kopi.
-- [ ] Rapikan `public/CV - Mohammad Raihan Rabbani.pdf`: masih memuat nomor HP serta teks "Start Date Missing" dan "Issue Date Missing". Data situs sudah mengikuti CV (16 mata praktikum, BEM sejak Des 2025).
-- [ ] Buat akun Resend (`RESEND_API_KEY`) untuk pengiriman email dan tentukan domain server.
+- [x] Hapus nomor HP dari `public/CV - Mohammad Raihan Rabbani.pdf` (2 Des 2026). Nomor dan tanda "|" di sebelahnya dihapus dari isi PDF (bukan ditutup kotak, jadi tidak bisa dicari atau disalin), 99 teks lainnya tidak berubah, dan email serta tautan di baris itu hanya bergeser agar tetap di tengah. Berkas di `public/` sudah diganti (6101 → 5920 byte). Cara menayangkannya: lihat 7.1.
+- [ ] Rapikan sisa isi PDF CV: teks "Start Date Missing" (proyek Road Damage Detection) dan "Issue Date Missing" (sertifikat Basic Data Science) masih terlihat, dan tanda "|" menggantung di ujung baris kontak pertama. Sumber PDF (dibuat dengan react-pdf) tidak ada di repo ini, jadi cara paling bersih: isi tanggalnya di sumber lalu terbitkan ulang CV. Data situs sudah mengikuti CV (16 mata praktikum, BEM sejak Des 2025).
+- [x] Akun Resend dan domain server sudah ada: `RESEND_API_KEY` terisi di `.env` dan situs berjalan di `rab.my.id` (2 Des 2026). Kirim email sungguhan dari form belum diuji (lihat Fase 6).
 
 ### Fase 2 — Fondasi Teknis dan Pembersihan (±1–2 hari)
 - [x] Pilih satu package manager (`npm` / `package-lock.json`), ganti nama paket (`portofolio-web`), perbarui `README.md` & `.env.example`.
@@ -178,7 +179,8 @@ Ini unik untuk Anda, ringan (CSS/SVG, tanpa WebGL), dan langsung mengkomunikasik
 ### Fase 5 — Performa, Aksesibilitas, SEO (±2 hari)
 - [x] Audit Lighthouse pada build produksi lokal (2 Des 2026, Lighthouse 13.6, mobile dengan simulasi CPU 4× lebih lambat). Performance mobile median **92,5** (6 run, rentang 87–98; sebelum perbaikan ±82), Accessibility / Best Practices / SEO **100**, LCP ±0,9–1,0 s, CLS 0,035, TBT median 344 ms (sebelumnya 660–980 ms). Desktop 100 / 100 / 100 / 100. Penyebab yang diperbaiki: animasi hero yang berjalan terus (kini berhingga dan baru mulai saat browser idle), `framer-motion` (dibuang), dan layout bagian bawah layar yang dihitung sekaligus (kini `content-visibility: auto`). Hasil antar-run naik-turun ±5 poin, dan sekali terukur 77 di luar pola. INP tidak bisa diukur di lab.
 - [ ] Sisa catatan Lighthouse yang sengaja belum dikerjakan karena dampaknya kecil: CSS 10 KB memblokir render ±160 ms (bisa dicoba `experimental.inlineCss`), "JavaScript lama" 11 KB berada di chunk runtime Next (bukan kode sendiri), dan CLS 0,035 akibat pertukaran font web (di bawah ambang 0,1).
-- [ ] Ulangi Lighthouse dan PageSpeed Insights pada domain publik setelah deploy (jalur Cloudflare Tunnel, kompresi, dan cache berbeda dari server lokal). Pertimbangkan `alternates.canonical` per halaman karena versi Vercel dan domain sendiri bisa sama-sama terindeks.
+- [x] Lighthouse pada domain publik `https://rab.my.id` (2 Des 2026, 2 run mobile dan 1 desktop): Performance mobile 84 dan 88, desktop 99. Accessibility 100 dan SEO 100. Best Practices **81** (lokal 100). LCP 1,1–1,3 s, CLS 0, waktu respons dokumen 120 ms. Selisih dari hasil lokal berasal dari skrip yang disuntikkan Cloudflare, bukan dari kode situs: `cdn-cgi/challenge-platform/.../main.js` (JavaScript Detections) memakai API usang (itu satu-satunya penyebab skor 81), menambah ±0,5 detik kerja main thread (TBT 470–640 ms, lokal 344 ms), ditambah `beacon.min.js` (Web Analytics) dan `email-decode.min.js`. Jika skor ini penting, matikan JavaScript Detections di Cloudflare (Security → Bots) dan Web Analytics bila tidak dipakai. Konsekuensinya, deteksi bot dari Cloudflare berkurang.
+- [ ] Ukur ulang setelah mengubah pengaturan Cloudflare di atas (jika dilakukan), dan cek PageSpeed Insights. Pertimbangkan `alternates.canonical` per halaman karena versi Vercel dan domain sendiri bisa sama-sama terindeks.
 - [x] Analisis bundle (`@next/bundle-analyzer`) dan buang `framer-motion`: gerak hero, navigasi, potret, dan carousel sekarang CSS + variabel CSS. JS awal halaman utama menurut `next build` turun dari 163 KB menjadi **119 KB** (target < 150 KB). Sisa chunk besar adalah runtime React/Next (53 KB + 46 KB) dan tidak bisa dikecilkan dari sisi aplikasi. Mengubah `browserslist` ke browser modern sudah dicoba dan tidak mengubah ukuran chunk, jadi tidak dipakai.
 - [x] `next/image` dengan `sizes`, `priority` hanya untuk gambar hero, lazy untuk sisanya.
 - [x] A11y pada build produksi lokal (2 Des 2026), tolok ukur: aturan proyek (teks ≥ 4,5:1) dan WCAG 2.2 AA untuk sisanya. Kontras diukur sebagai pasangan teks/latar, fokus terlihat di semua kontrol, urutan Tab mengikuti urutan baca, label form, skip link, nama aksesibel (logo, tombol ikon, tautan CV), bahasa bagian berbahasa Indonesia (`lang="id"` pada judul sertifikat), target ≥ 24 px, dan animasi dibuat terbatas (≤ 5 detik, WCAG 2.2.2). Menu mobile ditutup dengan Escape dan fokus kembali ke tombolnya.
@@ -191,8 +193,9 @@ Ini unik untuk Anda, ringan (CSS/SVG, tanpa WebGL), dan langsung mengkomunikasik
 - [x] Form kontak mengirim email sungguhan via Resend REST API + validasi server + proteksi spam (honeypot + rate-limit per IP). API key lewat environment variable (`RESEND_API_KEY`).
 - [x] Tombol email langsung + copy; nomor telepon mentah sudah dihapus dari halaman kontak.
 - [ ] Uji lintas browser (Chrome, Safari iOS, Firefox, Samsung Internet) dan perangkat nyata.
-- [x] Siapkan deploy Docker ke server sendiri: `NEXT_PUBLIC_SITE_URL` saat build, `.env` ke container, `.env*` di luar image, pengguna non-root, healthcheck, dan batas form kontak lewat `CF-Connecting-IP` (lihat `docs/DEPLOY.md`). Image belum di-build dengan konfigurasi ini karena Docker Desktop tidak menyala.
-- [ ] Jalankan deploy di server (isi `.env`, build, verifikasi), lalu cek OG preview di WhatsApp/LinkedIn.
+- [x] Siapkan deploy Docker ke server sendiri: `NEXT_PUBLIC_SITE_URL` saat build, `.env` ke container, `.env*` di luar image, pengguna non-root, healthcheck, dan batas form kontak lewat `CF-Connecting-IP` (lihat `docs/DEPLOY.md`). Build image sudah diuji lokal (2 Des 2026): berhasil, halaman baru tampil, berjalan non-root, healthcheck `healthy`. Belum diuji dengan `.env` asli dan Cloudflare Tunnel.
+- [x] Deploy ke server sendiri berjalan (2 Des 2026): container `healthy` dengan image baru dan `.env` terisi. `https://rab.my.id` menyajikan desain baru lewat Cloudflare, http dialihkan ke https, `robots.txt` dan `sitemap.xml` (8 URL) memakai domain sendiri, `og:url` dan `og:image` bernilai absolut di domain sendiri, serta halaman proyek, PDF CV, `opengraph-image` (PNG), dan halaman 404 membalas dengan benar.
+- [ ] Uji kirim form kontak (satu pesan sungguhan harus sampai ke inbox), cek pratinjau OG di WhatsApp dan LinkedIn (cache pratinjau bisa lama), dan pastikan `docker compose logs --tail 50` tidak memuat error berulang.
 
 ### Fase 7 — Perawatan Berkelanjutan (opsional)
 - [ ] Section "Notes/Blog" singkat (tulisan teknis tentang proyek, SEO jangka panjang).
@@ -222,12 +225,14 @@ Ini unik untuk Anda, ringan (CSS/SVG, tanpa WebGL), dan langsung mengkomunikasik
 | Zoom desktop | Layout dikunci, sehingga teks tidak bisa diperbesar lewat zoom. Kompromi yang mungkin: kunci hanya sampai 150%. |
 | Bahasa | Konten saat ini berbahasa Inggris; toggle ID + EN dapat ditambahkan pada iterasi berikutnya. |
 | Scope gerak | Efek berat (`GradientMesh`, `Preloader`, `CustomCursor`, marquee) sudah dihapus dan `prefers-reduced-motion` dihormati. |
-| Kebijakan privasi | Nomor HP sudah dihapus dari halaman kontak; jangan lupa hapus juga jika ada di versi PDF CV yang diunggah ke `public/`. |
+| Kebijakan privasi | Nomor HP sudah dihapus dari halaman kontak dan, sejak 2 Des 2026, dari PDF CV di `public/`. PDF baru harus tayang di `rab.my.id` dan `vercel.app` (lihat 7.1). Salinan lama yang sudah terunduh, tersimpan di cache pihak lain, atau ada di riwayat git tidak bisa ditarik kembali. Pemilik memutuskan (2 Des 2026) tidak menulis ulang riwayat dan tidak force-push ke repo publik: cukup PDF yang baru. |
 
 ---
 
 ## 7. Langkah Berikutnya
 
-1. Jalankan deploy ke server sendiri mengikuti `docs/DEPLOY.md` (isi `.env` dengan domain dan `RESEND_API_KEY`).
-2. Rapikan PDF CV dan ganti cover proyek konseptual dengan screenshot asli setelah proyek di-deploy.
-3. Opsional: lanjut ke Fase 4/5 (toggle ID/EN, Lighthouse dan PageSpeed ulang di domain publik, uji lintas browser dan perangkat nyata, Hugging Face Space untuk Deteksi-Daun-kopi).
+1. **Tayangkan PDF CV yang sudah bersih dari nomor HP.** Berkas di `public/` sudah diganti (2 Des 2026), tetapi `rab.my.id` baru menyajikannya setelah `docker compose up -d --build`, dan `vercel.app` setelah perubahan masuk ke master. Cek hasilnya dengan `curl.exe -sI "https://rab.my.id/CV%20-%20Mohammad%20Raihan%20Rabbani.pdf"`: `Content-Length` harus 5920 (versi lama 6101). Setelah itu rapikan sisa isinya ("Start Date Missing" / "Issue Date Missing") dari sumber CV.
+2. Uji kirim form kontak, lalu cek pratinjau tautan di WhatsApp dan LinkedIn.
+3. Ganti cover proyek konseptual dengan screenshot asli (proyek sudah di-deploy) dan tambahkan demo Hugging Face Space untuk Deteksi-Daun-kopi.
+4. Uji di perangkat dan browser nyata (HP, Safari, Firefox, zoom Ctrl +/- sungguhan) dan, bila perlu, pembaca layar.
+5. Opsional: matikan JavaScript Detections di Cloudflare untuk Best Practices 100, lalu fitur tambahan (toggle ID/EN, analytics ringan, mode gelap, blog).
