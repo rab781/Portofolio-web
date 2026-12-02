@@ -4,67 +4,86 @@ import Link from "next/link";
 import Image from "next/image";
 import { projects } from "@/data/projects";
 
+// Panel colours cycle in order; ink text stays readable on every one of them
+const panelColors = ["bg-leaf", "bg-sun", "bg-sky", "bg-lilac", "bg-tangerine"];
+
+// Data strings use middle dots as separators; show them as a normal sentence
+const readable = (text: string) => text.replaceAll(" · ", ", ");
+
 function Projects() {
-  const displayedProjects = projects;
-
   return (
-    <div className="max-w-7xl mx-auto ">
-      <div className="mb-20">
-        <h2 className="text-sm font-bold tracking-widest text-[#EA580C] uppercase mb-4">Selected Work</h2>
-        <h3 className="heading-lg">Case Studies</h3>
-        <p className="text-xl text-gray-500 max-w-2xl">
-          A collection of projects where code meets creativity and data drives decisions.
-        </p>
-      </div>
+    <section className="section-inner">
+      <h2 className="section-title">Selected work</h2>
+      <p className="section-lead">
+        Applied computer vision models, end-to-end data pipelines, and AI engineering projects.
+      </p>
 
-      <div className="space-y-12" role="list">
-        {displayedProjects.map((project, index) => (
-          <div
+      <ul className="mt-14 space-y-8">
+        {projects.map((project, index) => (
+          <li
             key={project.id}
-            role="listitem"
-            className="sticky top-24 bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col md:flex-row h-auto md:h-[500px] transition-all duration-300"
-            style={{
-              top: `${6 + (index * 1.5)}rem`, // Stacking offset
-              zIndex: index + 1
-            }}
+            className={`grid gap-8 rounded-[2.5rem] p-5 sm:p-8 lg:grid-cols-2 lg:items-center lg:gap-12 ${panelColors[index % panelColors.length]}`}
           >
-            {/* Content Left (on desktop) */}
-            <div className="flex-1 p-8 md:p-12 flex flex-col justify-between order-2 md:order-1 border-r border-gray-100">
-              <div>
-                <div className="flex items-center gap-3 mb-6">
-                  <span className="px-3 py-1 bg-gray-100 text-xs font-bold uppercase tracking-wider text-gray-600 rounded-full">
-                    {project.category}
-                  </span>
-                </div>
-
-                <h3 className="text-3xl md:text-4xl font-bold text-[#111111] mb-4">
-                  {project.title}
-                </h3>
-                <p className="text-lg text-gray-500 mb-8 leading-relaxed">
-                  {project.subtitle}
-                </p>
-
-                <div className="flex flex-wrap gap-2" role="list" aria-label="Technologies used">
-                  {project.technologies.map((tech) => (
-                    <span
-                      key={tech}
-                      role="listitem"
-                      className="px-3 py-1 text-sm font-medium text-gray-600 bg-gray-50 rounded"
-                    >
-                      {tech}
+            {/* Cover: a second, decorative link to the case study */}
+            <Link
+              href={`/projects/${project.id}`}
+              aria-hidden="true"
+              tabIndex={-1}
+              className={`group relative block aspect-[16/10] overflow-hidden rounded-[1.75rem] bg-ink ${index % 2 === 1 ? "lg:order-2" : ""}`}
+            >
+              {project.image ? (
+                <>
+                  <Image
+                    src={project.image}
+                    alt={project.title}
+                    fill
+                    sizes="(max-width: 767px) 100vw, 50vw"
+                    className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                  />
+                  {project.isConceptualImage && (
+                    <span className="absolute right-3 top-3 z-10 rounded-full bg-ink/85 px-3 py-1 text-xs font-medium text-paper">
+                      Conceptual preview
                     </span>
-                  ))}
-                </div>
-              </div>
+                  )}
+                </>
+              ) : (
+                <span className="absolute inset-0 flex items-center justify-center p-8 text-center font-display text-5xl font-extrabold text-paper">
+                  {project.highlight?.value ?? project.title}
+                </span>
+              )}
+            </Link>
 
-              <div className="flex items-center gap-6 mt-12">
+            <div className="min-w-0 px-2 pb-3 lg:px-4 lg:pb-0">
+              <p className="font-semibold">{readable(project.category)}</p>
+              <h3 className="mt-3 text-3xl font-extrabold leading-[1.02] tracking-tight sm:text-4xl">
+                {project.title}
+              </h3>
+              <p className="mt-4 text-lg leading-relaxed">{project.subtitle}</p>
+
+              {project.highlight && (
+                <p className="mt-6">
+                  <span className="block font-display text-5xl font-extrabold leading-none tracking-tight">
+                    {project.highlight.value}
+                  </span>
+                  <span className="mt-2 block font-semibold">{readable(project.highlight.label)}</span>
+                </p>
+              )}
+
+              <p className="mt-6 text-sm font-medium leading-relaxed">
+                <span className="sr-only">Technologies used: </span>
+                {project.technologies.join(", ")}
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
                   href={`/projects/${project.id}`}
-                  className="inline-flex items-center text-lg font-bold text-[#111111] hover:text-[#EA580C] transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239] rounded"
+                  className="btn bg-ink text-paper hover:bg-black"
                   aria-label={`View Case Study: ${project.title}`}
                 >
-                  View Case Study
-                  <ArrowUpRight className="ml-2 w-5 h-5 group-hover:-translate-y-1 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+                  <span>View case study</span>
+                  <span className="btn-icon bg-paper text-ink">
+                    <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+                  </span>
                 </Link>
 
                 {project.githubUrl && (
@@ -72,38 +91,19 @@ function Projects() {
                     href={project.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-gray-400 hover:text-[#111111] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239] rounded-lg"
+                    className="grid h-[3.25rem] w-[3.25rem] place-items-center rounded-2xl bg-paper text-ink transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink"
                     aria-label={`View source code for ${project.title} on GitHub`}
                     title={`View source code for ${project.title} on GitHub`}
                   >
-                    <Github size={24} aria-hidden="true" />
+                    <Github className="h-6 w-6" aria-hidden="true" />
                   </a>
                 )}
               </div>
             </div>
-
-            {/* Image Right */}
-            <div className="flex-1 bg-gray-100 relative order-1 md:order-2 h-64 md:h-auto overflow-hidden">
-              <Link
-                href={`/projects/${project.id}`}
-                aria-hidden="true"
-                tabIndex={-1}
-                className="block w-full h-full relative group"
-              >
-                <Image
-                  src={project.image}
-                  alt={project.title}
-                  fill
-                  sizes="(max-width: 767px) 100vw, 50vw"
-                  className="object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-colors duration-300"></div>
-              </Link>
-            </div>
-          </div>
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </section>
   );
 }
 

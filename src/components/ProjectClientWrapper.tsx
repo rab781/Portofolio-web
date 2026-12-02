@@ -1,206 +1,191 @@
-"use client";
-
-import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, Github, ExternalLink, Brain, CheckCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ExternalLink, Github } from "lucide-react";
 import type { Project } from "@/types/project";
-import MaskedReveal from "@/components/MaskedReveal";
-import GeometricShards from "@/components/GeometricShards";
+import { projects } from "@/data/projects";
+
+// Same colour order as the project list on the home page, so a card and its page match
+const panelColors = ["bg-leaf", "bg-sun", "bg-sky", "bg-lilac", "bg-tangerine"];
+
+// Data strings use middle dots as separators; show them as a normal sentence
+const readable = (text: string) => text.replaceAll(" · ", ", ");
 
 export default function ProjectClientWrapper({ project }: { project: Project }) {
-    return (
-        <article className="min-h-screen bg-[#8CE4FF] text-[#111111] selection:bg-orange-100 selection:text-orange-900 overflow-hidden relative">
+  const currentIndex = projects.findIndex((p) => p.id === project.id);
+  const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % projects.length : -1;
+  const nextProject = nextIndex >= 0 ? projects[nextIndex] : undefined;
+  const color = panelColors[Math.max(currentIndex, 0) % panelColors.length];
+  const nextColor = panelColors[Math.max(nextIndex, 0) % panelColors.length];
 
-            {/* BACKGROUND ELEMENTS */}
-            <div className="fixed inset-0 pointer-events-none z-0">
-                <div className="absolute inset-0 bg-gradient-to-b from-[#8CE4FF] to-[#F9FAFB] h-[100vh]" />
-                <div className="absolute inset-0 bg-noise opacity-30" />
-            </div>
+  return (
+    <main id="main-content" className="selection:bg-ink selection:text-paper">
+      {/* Header block in the project's colour */}
+      <header className={`section-shell !pt-10 lg:!pt-12 ${color}`}>
+        <div className="section-inner">
+          <Link
+            href="/#projects"
+            className="group -mx-1 inline-flex items-center gap-1.5 rounded-sm px-1 font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+          >
+            <ArrowLeft
+              className="h-4 w-4 transition-transform group-hover:-translate-x-0.5"
+              aria-hidden="true"
+            />
+            <span>Back to selected work</span>
+          </Link>
 
-            <div className="max-w-7xl mx-auto px-6 relative z-10 pt-12 pb-24">
+          <p className="mt-12 font-semibold">{readable(project.category)}</p>
+          <h1 className="section-title mt-3 max-w-5xl">{project.title}</h1>
+          <p className="section-lead max-w-3xl">{project.subtitle}</p>
 
-                {/* Navigation */}
-                <Link
-                    href="/#projects"
-                    aria-label="Back to projects list"
-                    className="group inline-flex items-center gap-2 px-5 py-2.5 bg-white/50 backdrop-blur-md border border-white/40 rounded-full text-sm font-bold uppercase tracking-wider hover:bg-white hover:border-[#FFA239] hover:text-[#FFA239] transition-all shadow-sm mb-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239]"
-                >
-                    <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
-                    Back to Works
-                </Link>
+          {project.highlight && (
+            <p className="mt-10">
+              <span className="block font-display text-6xl font-extrabold leading-none tracking-tight sm:text-7xl">
+                {project.highlight.value}
+              </span>
+              <span className="mt-2 block font-semibold">{readable(project.highlight.label)}</span>
+            </p>
+          )}
 
-                {/* Header Section */}
-                <header className="mb-20 relative">
+          <p className="mt-6 text-sm font-medium leading-relaxed">
+            <span className="sr-only">Technologies used: </span>
+            {project.technologies.join(", ")}
+          </p>
 
-                    <GeometricShards />
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            {project.githubUrl ? (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`View codebase for ${project.title} on GitHub`}
+                className="btn bg-ink text-paper hover:bg-black"
+              >
+                <span>View codebase</span>
+                <span className="btn-icon bg-paper text-ink">
+                  <Github className="h-5 w-5" aria-hidden="true" />
+                </span>
+              </a>
+            ) : (
+              <p className="max-w-xl text-sm font-medium">
+                Repository is private or academic coursework; methodology and evaluation details are documented below.
+              </p>
+            )}
 
-                    <div className="flex flex-wrap items-center gap-4 mb-6">
-                        <MaskedReveal delay={0.1}>
-                            <span className="px-4 py-1.5 rounded-full border border-gray-900/5 bg-white text-xs font-bold tracking-widest text-[#FF5656] uppercase shadow-sm">
-                                {project.category}
-                            </span>
-                        </MaskedReveal>
-                        <span className="h-px w-8 bg-gray-600/30"></span>
-                        <MaskedReveal delay={0.2}>
-                            <span className="text-gray-700 font-serif italic text-lg opacity-80">Case Study</span>
-                        </MaskedReveal>
-                    </div>
+            {project.demoUrl && (
+              <a
+                href={project.demoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`View live demo for ${project.title}`}
+                className="btn bg-paper text-ink hover:bg-white"
+              >
+                <span>Live demo</span>
+                <span className="btn-icon bg-ink text-paper">
+                  <ExternalLink className="h-5 w-5" aria-hidden="true" />
+                </span>
+              </a>
+            )}
+          </div>
 
-                    <MaskedReveal delay={0.3} className="mb-8">
-                        <h1 className="text-6xl md:text-8xl font-bold text-[#111111] leading-[0.95] tracking-tight">
-                            {project.title}
-                        </h1>
-                    </MaskedReveal>
-
-                    <MaskedReveal delay={0.5}>
-                        <p className="text-2xl md:text-3xl text-gray-700 font-light max-w-3xl leading-relaxed">
-                            {project.subtitle}
-                        </p>
-                    </MaskedReveal>
-                </header>
-
-                {/* Featured Image - Floating Card */}
-                <motion.div
-                    initial={{ y: 50, opacity: 0, scale: 0.95 }}
-                    animate={{ y: 0, opacity: 1, scale: 1 }}
-                    transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.6 }}
-                    className="relative w-full aspect-video rounded-[3rem] overflow-hidden mb-24 shadow-2xl border-4 border-white"
-                >
-                    <Image
-                        src={project.image}
-                        alt={project.title}
-                        fill
-                        className="object-cover"
-                        priority
-                    />
-                </motion.div>
-
-                {/* Main Content Grid */}
-                <div className="grid md:grid-cols-12 gap-12 lg:gap-24">
-
-                    {/* Left Column: Narrative (8 cols) */}
-                    <div className="md:col-span-8 space-y-20">
-
-                        {/* The Problem */}
-                        <section className="bg-white/80 backdrop-blur-sm p-10 md:p-12 rounded-[2.5rem] border border-white shadow-xl relative overflow-hidden group">
-                            <div className="absolute top-0 right-0 p-10 opacity-5 group-hover:opacity-10 transition-opacity">
-                                <Brain size={150} />
-                            </div>
-
-                            <h2 className="text-3xl font-bold text-[#111111] mb-8 flex items-center gap-4 relative z-10">
-                                <span className="w-10 h-10 rounded-full bg-[#8CE4FF] flex items-center justify-center text-sm border border-gray-900">01</span>
-                                The Challenge
-                            </h2>
-                            <p className="text-xl text-gray-700 leading-relaxed relative z-10 font-normal">
-                                {project.problem}
-                            </p>
-                        </section>
-
-                        {/* Methodology */}
-                        <section>
-                            <h2 className="text-3xl font-bold text-[#111111] mb-10 flex items-center gap-4">
-                                <span className="w-10 h-10 rounded-full bg-[#FEEE91] flex items-center justify-center text-sm border border-gray-900">02</span>
-                                Approach & Methodology
-                            </h2>
-
-                            <div className="space-y-8">
-                                <p className="text-2xl font-serif italic text-gray-800 border-l-4 border-[#FFA239] pl-8 py-4">
-                                    &quot;{project.dataOverview}&quot;
-                                </p>
-
-                                <div className="grid gap-6">
-                                    {project.methodology.map((step: string, idx: number) => (
-                                        <motion.div
-                                            initial={{ opacity: 0, x: -20 }}
-                                            whileInView={{ opacity: 1, x: 0 }}
-                                            viewport={{ once: true }}
-                                            transition={{ delay: idx * 0.1 }}
-                                            key={idx}
-                                            className="flex items-start p-6 bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow"
-                                        >
-                                            <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-[#111111] text-white text-xs font-bold rounded-full mr-6 mt-1">
-                                                {idx + 1}
-                                            </span>
-                                            <span className="text-gray-800 text-lg font-medium leading-relaxed">{step}</span>
-                                        </motion.div>
-                                    ))}
-                                </div>
-                            </div>
-                        </section>
-
-                        {/* Results */}
-                        <section>
-                            <h2 className="text-3xl font-bold text-[#111111] mb-10 flex items-center gap-4">
-                                <span className="w-10 h-10 rounded-full bg-[#FF5656] flex items-center justify-center text-sm text-white border border-gray-900">03</span>
-                                Key Outcomes
-                            </h2>
-                            <div className="grid sm:grid-cols-2 gap-6">
-                                {project.results.map((res: string, idx: number) => (
-                                    <motion.div
-                                        whileHover={{ y: -5 }}
-                                        key={idx}
-                                        className="bg-[#111111] text-white p-8 rounded-[2rem] flex flex-col justify-between h-full shadow-2xl shadow-gray-900/20"
-                                    >
-                                        <CheckCircle className="text-[#8CE4FF] mb-6 w-8 h-8" />
-                                        <p className="font-medium text-xl leading-relaxed opacity-90">{res}</p>
-                                    </motion.div>
-                                ))}
-                            </div>
-                        </section>
-
-                    </div>
-
-                    {/* Right Column: Meta (4 cols) - Sticky */}
-                    <div className="md:col-span-4">
-                        <div className="sticky top-12 space-y-8">
-
-                            {/* Tech Stack Card */}
-                            <div className="bg-white/80 backdrop-blur  p-8 rounded-[2rem] border border-white shadow-xl">
-                                <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-6">Technologies</h3>
-                                <div className="flex flex-wrap gap-2">
-                                    {project.technologies.map((tech: string) => (
-                                        <span key={tech} className="px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-gray-700 hover:bg-[#FEEE91] hover:border-[#FEEE91] transition-colors cursor-default">
-                                            {tech}
-                                        </span>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* Links Card */}
-                            <div className="bg-white/80 backdrop-blur p-8 rounded-[2rem] border border-white shadow-xl space-y-4">
-                                <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-6">Links & Resources</h3>
-
-                                <a
-                                    href={project.githubUrl}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    aria-label={`View source code for ${project.title} on GitHub`}
-                                    className="flex items-center justify-center w-full py-5 px-6 bg-[#111111] text-white font-bold rounded-2xl hover:scale-[1.02] transition-transform shadow-lg group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239]"
-                                >
-                                    <Github size={20} className="mr-3 group-hover:rotate-12 transition-transform" />
-                                    View Codebase
-                                </a>
-
-                                {project.demoUrl && (
-                                    <a
-                                        href={project.demoUrl}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        aria-label={`View live demo for ${project.title}`}
-                                        className="flex items-center justify-center w-full py-5 px-6 bg-[#2563EB] text-white font-bold rounded-2xl hover:bg-blue-600 hover:scale-[1.02] transition-all shadow-lg shadow-blue-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239]"
-                                    >
-                                        <ExternalLink size={20} className="mr-3 group-hover:-translate-y-1 group-hover:translate-x-1 transition-transform" />
-                                        Live Demo
-                                    </a>
-                                )}
-                            </div>
-
-                        </div>
-                    </div>
-
+          <div className="mt-14">
+            <div className="relative aspect-[16/10] overflow-hidden rounded-[2rem] bg-ink">
+              {project.image ? (
+                <>
+                  <Image
+                    src={project.image}
+                    alt={project.title}
+                    fill
+                    sizes="(max-width: 1280px) 100vw, 1280px"
+                    className="object-cover"
+                    priority
+                  />
+                  {project.isConceptualImage && (
+                    <span className="absolute right-3 top-3 z-10 rounded-full bg-ink/85 px-3 py-1 text-xs font-medium text-paper">
+                      Conceptual preview
+                    </span>
+                  )}
+                </>
+              ) : (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-8 text-center text-paper">
+                  <span className="font-display text-6xl font-extrabold tracking-tight md:text-8xl">
+                    {project.highlight?.value ?? project.title}
+                  </span>
+                  {project.highlight && (
+                    <span className="max-w-md font-semibold">{readable(project.highlight.label)}</span>
+                  )}
                 </div>
+              )}
             </div>
-        </article>
-    );
+            {project.isConceptualImage && (
+              <p className="mt-3 text-sm font-medium">
+                * Conceptual preview illustration — live deployment screenshots will replace this cover once hosted.
+              </p>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Story block: the challenge, then the approach */}
+      <section className="section-shell section-overlap bg-paper">
+        <div className="section-inner">
+          <h2 className="section-title">The challenge</h2>
+          <p className="mt-14 max-w-3xl text-lg leading-relaxed sm:text-xl">{project.problem}</p>
+
+          <h2 className="section-title mt-24">Approach and methodology</h2>
+          <p className="mt-14 max-w-3xl text-lg leading-relaxed sm:text-xl">{project.dataOverview}</p>
+
+          <ol className="mt-10 max-w-3xl divide-y-2 divide-ink/20">
+            {project.methodology.map((step, idx) => (
+              <li key={idx} className="flex items-start gap-5 py-6">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink font-bold text-paper">
+                  {idx + 1}
+                </span>
+                <p className="text-lg leading-relaxed">{step}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Outcomes block */}
+      <section className="section-shell section-overlap bg-ink text-paper">
+        <div className="section-inner">
+          <h2 className="section-title">Key outcomes</h2>
+          <ul className="mt-14 grid gap-6 sm:grid-cols-2">
+            {project.results.map((result, idx) => (
+              <li key={idx} className={`rounded-[2rem] p-7 text-ink sm:p-10 ${color}`}>
+                <span className="grid h-12 w-12 place-items-center rounded-full bg-ink text-paper">
+                  <Check className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <p className="mt-6 text-lg font-medium leading-relaxed">{result}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Next case study, in the next project's colour */}
+      {nextProject && nextProject.id !== project.id && (
+        <section className={`section-shell section-overlap ${nextColor}`}>
+          <div className="section-inner">
+            <p className="font-semibold">Next case study</p>
+            <h2 className="section-title mt-3">
+              <Link
+                href={`/projects/${nextProject.id}`}
+                className="group rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink"
+              >
+                {nextProject.title}
+                <span className="ml-4 inline-grid h-[0.8em] w-[0.8em] place-items-center rounded-full bg-ink align-[-0.05em] text-paper">
+                  <ArrowRight
+                    className="h-[0.4em] w-[0.4em] transition-transform group-hover:translate-x-[0.1em]"
+                    aria-hidden="true"
+                  />
+                </span>
+              </Link>
+            </h2>
+          </div>
+        </section>
+      )}
+    </main>
+  );
 }

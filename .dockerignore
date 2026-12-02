@@ -1,0 +1,22 @@
+# Never let secrets into the build context or an image layer
+.env*
+
+node_modules
+.next
+.git
+.github
+.vscode
+.claude
+.agents
+.jules
+.Jules
+docs
+coverage
+*.tsbuildinfo
+npm-debug.log*
+
+# The build needs none of these
+Dockerfile
+docker-compose*.yml
+.dockerignore
+README.md

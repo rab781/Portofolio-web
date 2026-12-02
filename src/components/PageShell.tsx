@@ -1,63 +1,49 @@
-'use client';
-
-import { useRef } from "react";
-import dynamic from "next/dynamic";
+import HeroClient from "@/components/HeroClient";
 import About from "@/components/About";
 import Skills from "@/components/Skills";
 import Projects from "@/components/Projects";
 import Contact from "@/components/Contact";
 import Experience from "@/components/Experience";
 import Certificates from "@/components/Certificates";
+import Education from "@/components/Education";
 
-// Only HeroClient (scroll logic, framer-motion, preloader) is a client boundary.
-// All content sections are rendered server-side and passed as children.
-const HeroClient = dynamic(() => import("@/components/HeroClient"), {
-  ssr: false,
-  loading: () => (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-white" />
-  ),
-});
-
+// Server component: renders all portfolio content directly into SSR/SSG HTML
+// so text, links, and contact details are immediately available without JS blocking.
+// Each wrapper owns its section colour; the components only lay out content.
+// Sections below the first screen are deferred (section-defer): the browser lays them out
+// when they come near the viewport. --defer-size is a rough height (phone first, then the
+// desktop layout from lg up) that is used only until the real height is known.
 export default function PageShell() {
-  const aboutRef = useRef<HTMLDivElement>(null);
-
   return (
-    <HeroClient aboutRef={aboutRef}>
+    <HeroClient>
       <div className="relative z-20">
-        <div
-          ref={aboutRef}
-          id="about"
-          className="section-padding bg-white bg-dot-pattern border-t border-gray-100 rounded-t-[40px] pt-32 relative overflow-hidden"
-        >
-          {/* Decorative Gradient Blob */}
-          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[#FEEE91] rounded-full filter blur-3xl opacity-30 -translate-y-1/2 translate-x-1/4 pointer-events-none" />
-          <About hideImage={true} />
+        {/* About: no rounded edge, the hero wave hands over to it */}
+        <div id="about" className="section-shell bg-paper">
+          <About />
         </div>
 
-        <div
-          id="experience"
-          className="section-padding bg-white bg-dot-pattern relative border-t border-gray-100"
-        >
-          <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-white to-transparent z-10" />
+        <div id="experience" className="section-shell section-overlap section-defer [--defer-size:130rem] lg:[--defer-size:69rem] bg-leaf">
           <Experience />
         </div>
 
-        <div
-          id="certificates"
-          className="section-padding bg-[#F9FAFB] relative border-t border-gray-100"
-        >
+        <div id="education" className="section-shell section-overlap section-defer [--defer-size:100rem] lg:[--defer-size:60rem] bg-paper">
+          <Education />
+        </div>
+
+        <div id="certificates" className="section-shell section-overlap section-defer [--defer-size:43rem] lg:[--defer-size:52rem] bg-sky">
           <Certificates />
         </div>
 
-        <div id="skills" className="section-padding bg-[#F9FAFB]">
+        <div id="skills" className="section-shell section-overlap section-defer [--defer-size:95rem] lg:[--defer-size:72rem] bg-ink text-paper">
           <Skills />
         </div>
 
-        <div id="projects" className="section-padding bg-white">
+        <div id="projects" className="section-shell section-overlap section-defer [--defer-size:360rem] lg:[--defer-size:240rem] bg-paper">
           <Projects />
         </div>
 
-        <div id="contact" className="bg-[#111111] text-white">
+        {/* Contact closes the page, so it needs less bottom padding */}
+        <div id="contact" className="section-shell section-overlap section-defer [--defer-size:95rem] lg:[--defer-size:55rem] bg-sun !pb-10">
           <Contact />
         </div>
       </div>

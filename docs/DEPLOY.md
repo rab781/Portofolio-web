@@ -1,0 +1,136 @@
+# Deploy ke Server Sendiri
+
+> Disiapkan 2 Des 2026. **Image belum pernah di-build dengan konfigurasi ini** karena Docker Desktop tidak menyala saat disiapkan. Jalankan langkah 4 dan 5 lalu cek hasilnya sebelum menganggapnya siap.
+
+## 1. Gambaran
+
+```
+pengunjung → Cloudflare → cloudflared (di server) → 127.0.0.1:3000 → container web-portofolio
+```
+
+- Container memakai server Next.js mode standalone dan hanya membuka port 3000 di localhost. Internet hanya lewat tunnel.
+- Tidak ada database. Satu-satunya data yang disimpan adalah cache gambar (volume `next-cache`).
+- Form kontak mengirim email lewat Resend, jadi container perlu akses internet keluar.
+- Tiga font (Bricolage Grotesque, Inter, JetBrains Mono) diunduh dari Google Fonts **saat build**, lalu disajikan dari server sendiri. Pengunjung tidak menghubungi Google, tetapi mesin yang menjalankan `docker compose build` harus bisa membuka `fonts.googleapis.com`.
+
+## 2. Prasyarat
+
+- Docker Desktop (atau Docker Engine) dengan Compose v2, dalam keadaan menyala.
+- Tunnel Cloudflare yang mengarahkan hostname publik ke `http://localhost:3000`.
+- Akun Resend dan API key dari [resend.com/api-keys](https://resend.com/api-keys).
+
+## 3. Isi file `.env`
+
+Salin `.env.example` ke `.env` (file ini tidak ikut git), lalu isi:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+| Variabel | Dibaca | Isi |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | saat **build** | Domain publik, diawali `https://`, tanpa garis miring di akhir. Jika diganti, build ulang image. |
+| `RESEND_API_KEY` | saat jalan | API key Resend. |
+| `RESEND_FROM_EMAIL` | saat jalan | Pengirim. `onboarding@resend.dev` hanya bisa mengirim ke email pemilik akun Resend. Untuk alamat lain, verifikasi domain di Resend. |
+| `CONTACT_TO_EMAIL` | saat jalan | Kotak masuk yang menerima pesan. |
+
+Tanpa `RESEND_API_KEY` situs tetap jalan, tetapi form kontak membalas 503 ("Email service is not configured yet").
+
+## 4. Build dan jalankan
+
+```powershell
+docker compose build
+docker compose up -d
+docker compose ps
+```
+
+Setelah sekitar 30 detik, `docker compose ps` harus menampilkan status `healthy`.
+
+## 5. Verifikasi
+
+Ganti `domain-anda` dengan domain publik.
+
+- [ ] `curl -I http://127.0.0.1:3000/` membalas `200`.
+- [ ] `curl -s https://domain-anda/robots.txt` memuat `Sitemap: https://domain-anda/sitemap.xml`. Jika menunjuk domain lain, `NEXT_PUBLIC_SITE_URL` salah atau image belum di-build ulang.
+- [ ] Halaman utama, satu halaman proyek, dan PDF CV terbuka dari domain publik.
+- [ ] Satu pesan dari form kontak berhasil terkirim dan masuk ke `CONTACT_TO_EMAIL`.
+- [ ] Tempel domain di WhatsApp atau LinkedIn dan cek gambar pratinjaunya (cache pratinjau bisa lama).
+- [ ] `docker compose logs --tail 50` tidak memuat error yang berulang.
+
+## 6. Update dan rollback
+
+Update:
+
+```powershell
+docker tag portofolio-web:latest portofolio-web:sebelumnya
+git pull
+docker compose build
+docker compose up -d
+```
+
+Rollback ke versi sebelumnya:
+
+```powershell
+docker tag portofolio-web:sebelumnya portofolio-web:latest
+docker compose up -d --no-build
+```
+
+## 7. Isi `docker-compose.yml`
+
+File ini tidak ikut git (lihat `.gitignore`), jadi isinya dicatat di sini:
+
+```yaml
+services:
+  portofolio:
+    build:
+      context: .
+      args:
+        # Dibaca saat build (metadata, sitemap, robots). Isi di file .env lalu build ulang bila berubah.
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?Isi NEXT_PUBLIC_SITE_URL di file .env}
+    image: portofolio-web:latest
+    container_name: web-portofolio
+    restart: unless-stopped  # Otomatis menyala lagi jika crash atau saat Docker Desktop boot
+    init: true
+    env_file: .env           # RESEND_API_KEY dkk. Hanya dibaca saat jalan, tidak masuk ke image
+    ports:
+      - "127.0.0.1:3000:3000"  # Hanya terbuka untuk localhost (cloudflared), bukan Wi-Fi lokal
+    volumes:
+      - next-cache:/app/.next/cache  # Cache gambar hasil optimasi bertahan saat container dibuat ulang
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"      # Cegah log memenuhi disk
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          memory: 512M         # Batasi agar RAM tidak bocor
+
+volumes:
+  next-cache:
+```
+
+## 8. Catatan keamanan
+
+- Biarkan port terikat ke `127.0.0.1`. Jangan diubah menjadi `0.0.0.0` tanpa pengaman lain.
+- Batas form kontak (5 pesan per 15 menit per IP) memakai header `CF-Connecting-IP` dari Cloudflare. Jika situs dibuka tanpa Cloudflare, header itu bisa dipalsukan pengunjung dan batasnya mudah dilewati.
+- Batas tersimpan di memori, jadi hilang saat container dimulai ulang.
+- Jangan commit `.env`. `.dockerignore` juga mencegahnya masuk ke image.
+- Container berjalan sebagai pengguna non-root tanpa capability tambahan.
+
+## 9. Masalah umum
+
+| Gejala | Penyebab | Perbaikan |
+|---|---|---|
+| Build berhenti dengan "Isi NEXT_PUBLIC_SITE_URL di file .env" | `.env` belum ada atau variabelnya kosong | Isi `.env` |
+| Error "env file ... .env not found" | `.env` belum dibuat | `Copy-Item .env.example .env` |
+| Build gagal di tahap font (error dari `next/font/google`) | Unduhan font dari Google Fonts terputus atau diblokir saat build. Pernah terjadi sekali saat build lokal dan berhasil pada percobaan kedua | Ulangi `docker compose build`. Jika terus gagal, cek koneksi atau DNS mesin build |
+| Form kontak membalas 503 | `RESEND_API_KEY` kosong | Isi di `.env`, lalu `docker compose up -d` (tanpa build ulang) |
+| Form kontak membalas 502 | Resend menolak: key salah, pengirim belum terverifikasi, atau kuota habis | `docker compose logs` memuat jawaban Resend |
+| Sitemap atau robots menunjuk domain lama | `NEXT_PUBLIC_SITE_URL` diganti tanpa build ulang | `docker compose build`, lalu `up -d` |
+| Container `unhealthy` | Server gagal berjalan | `docker compose logs` |
+| Gambar lambat pada kunjungan pertama | Cache gambar masih kosong | Normal, terisi setelah dikunjungi |

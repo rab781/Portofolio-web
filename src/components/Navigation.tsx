@@ -1,15 +1,15 @@
 "use client";
 
-import { useState, useEffect, memo } from "react";
-import { Menu, X } from "lucide-react";
-import { useScroll, useMotionValueEvent } from "framer-motion";
+import { useState, useEffect, useRef, memo } from "react";
+import { FileDown, Menu, X } from "lucide-react";
 
 const navLinks = [
   { href: "#home", label: "Home" },
   { href: "#about", label: "About" },
+  { href: "#experience", label: "Experience" },
+  { href: "#education", label: "Education" },
   { href: "#skills", label: "Skills" },
   { href: "#projects", label: "Projects" },
-  { href: "#experience", label: "Experience" },
   { href: "#contact", label: "Contact" },
 ];
 
@@ -17,19 +17,24 @@ function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
-  // ⚡ Bolt: Highly optimized scroll tracking utilizing framer-motion's
-  // projection loop instead of manual event listeners and rAF boilerplate.
-  const { scrollY } = useScroll();
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setScrolled(latest > 20);
-  });
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 20);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
       const handleEsc = (e: KeyboardEvent) => {
-        if (e.key === "Escape") setIsOpen(false);
+        if (e.key === "Escape") {
+          setIsOpen(false);
+          // The focused link disappears with the menu, so hand focus back to the button
+          menuButtonRef.current?.focus();
+        }
       };
       window.addEventListener("keydown", handleEsc);
       return () => {
@@ -40,8 +45,6 @@ function Navigation() {
   }, [isOpen]);
 
   useEffect(() => {
-    // ⚡ Bolt: IntersectionObserver for active section detection
-    // Removes O(N) getBoundingClientRect calls during scroll
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -51,7 +54,7 @@ function Navigation() {
         });
       },
       {
-        rootMargin: "-150px 0px -50% 0px", // Approximate 'top 150px' logic
+        rootMargin: "-150px 0px -50% 0px",
       }
     );
 
@@ -67,22 +70,28 @@ function Navigation() {
   }, []);
 
   return (
-    <div className="fixed top-4 md:top-6 left-0 right-0 z-50 px-4 sm:px-6 lg:px-8">
+    <div className="fixed top-4 md:top-5 left-0 right-0 z-50 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto flex items-start gap-3">
       <nav
-        className={`max-w-7xl mx-auto transition-all duration-300 rounded-full border bg-white/80 backdrop-blur-lg shadow-sm ${scrolled ? "py-3" : "py-4"
-          }`}
+        className={`flex-1 min-w-0 transition-all duration-300 rounded-2xl bg-white text-ink ${
+          scrolled ? "py-3 shadow-lg" : "py-4"
+        }`}
       >
-        <div className="relative px-6 lg:px-8">
+        <div className="relative px-4 lg:px-5">
           <div className="flex justify-between items-center">
             {/* Logo */}
-            <a href="#home" aria-label="Home" className="flex items-center space-x-2 group z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239] rounded-lg">
-              <span className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-900 to-gray-700 group-hover:to-[#FFA239] transition-all">
-                RAB.
+            <a
+              href="#home"
+              aria-label="RAB. Home"
+              className="flex items-center space-x-2 group z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 rounded-lg"
+            >
+              <span className="text-xl sm:text-2xl font-bold tracking-tight text-ink transition-colors">
+                RAB<span className="text-tangerine">.</span>
               </span>
             </a>
 
-            {/* Desktop Navigation - Centered */}
-            <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 space-x-1">
+            {/* Desktop Navigation */}
+            <div className="hidden lg:flex items-center space-x-1">
               {navLinks.map((link) => {
                 const isActive = activeSection === link.href.substring(1);
                 return (
@@ -90,10 +99,11 @@ function Navigation() {
                     key={link.href}
                     href={link.href}
                     aria-current={isActive ? "true" : undefined}
-                    className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239] ${isActive
-                      ? "bg-[#111111] text-white shadow-md transform scale-105"
-                      : "text-gray-600 hover:text-[#FFA239] hover:bg-gray-50"
-                      }`}
+                    className={`px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${
+                      isActive
+                        ? "bg-ink text-white"
+                        : "text-gray-600 hover:text-ink hover:bg-gray-100/70"
+                    }`}
                   >
                     {link.label}
                   </a>
@@ -102,16 +112,21 @@ function Navigation() {
             </div>
 
             {/* Mobile menu button */}
-            <div className="md:hidden">
+            <div className="lg:hidden">
               <button
+                ref={menuButtonRef}
                 onClick={() => setIsOpen((prevIsOpen) => !prevIsOpen)}
-                className="text-gray-900 p-2 hover:bg-gray-100 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239]"
+                className="text-gray-900 p-2 hover:bg-gray-100 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
                 aria-label={isOpen ? "Close menu" : "Open menu"}
                 title={isOpen ? "Close menu" : "Open menu"}
                 aria-expanded={isOpen}
                 aria-controls="mobile-menu"
               >
-                {isOpen ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
+                {isOpen ? (
+                  <X size="1.5rem" aria-hidden="true" />
+                ) : (
+                  <Menu size="1.5rem" aria-hidden="true" />
+                )}
               </button>
             </div>
           </div>
@@ -119,8 +134,8 @@ function Navigation() {
 
         {/* Mobile Navigation */}
         {isOpen && (
-          <div id="mobile-menu" className="md:hidden border-t border-gray-100 mt-2">
-            <div className="px-6 py-4 space-y-2">
+          <div id="mobile-menu" className="lg:hidden border-t border-gray-100 mt-2">
+            <div className="px-6 py-4 space-y-1.5">
               {navLinks.map((link) => {
                 const isActive = activeSection === link.href.substring(1);
                 return (
@@ -128,10 +143,11 @@ function Navigation() {
                     key={link.href}
                     href={link.href}
                     aria-current={isActive ? "true" : undefined}
-                    className={`block px-4 py-3 rounded-xl text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239] ${isActive
-                      ? "bg-[#FEEE91] text-[#111111]" // Active mobile style (Pop Yellow)
-                      : "text-gray-600 hover:text-[#FFA239] hover:bg-gray-50"
-                      }`}
+                    className={`block px-4 py-3 rounded-xl text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${
+                      isActive
+                        ? "bg-ink text-white"
+                        : "text-gray-700 hover:text-ink hover:bg-gray-50"
+                    }`}
                     onClick={() => setIsOpen(false)}
                   >
                     {link.label}
@@ -142,6 +158,21 @@ function Navigation() {
           </div>
         )}
       </nav>
+
+        <a
+          href="/CV - Mohammad Raihan Rabbani.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`hidden xl:flex items-center gap-3 rounded-2xl bg-white pl-5 pr-3 text-sm font-semibold text-ink transition-all duration-300 hover:bg-paper focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink ${
+            scrolled ? "py-3.5 shadow-lg" : "py-[1.125rem]"
+          }`}
+        >
+          Resume
+          <span className="grid place-items-center w-8 h-8 rounded-full bg-sun">
+            <FileDown className="w-4 h-4" aria-hidden="true" />
+          </span>
+        </a>
+      </div>
     </div>
   );
 }

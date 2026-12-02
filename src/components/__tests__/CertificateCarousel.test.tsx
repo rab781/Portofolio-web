@@ -13,19 +13,6 @@ jest.mock('next/image', () => ({
   },
 }));
 
-// Mock IntersectionObserver for framer-motion whileInView
-class MockIntersectionObserver {
-  observe = jest.fn();
-  disconnect = jest.fn();
-  unobserve = jest.fn();
-}
-
-Object.defineProperty(window, 'IntersectionObserver', {
-  writable: true,
-  configurable: true,
-  value: MockIntersectionObserver,
-});
-
 const mockItems = [
   { image: '/cert1.jpg', text: 'Cert 1' },
   { image: '/cert2.jpg', text: 'Cert 2' },

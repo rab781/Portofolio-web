@@ -1,251 +1,158 @@
 'use client';
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import {
-  motion,
-  AnimatePresence,
-  useScroll,
-  useTransform,
-  useMotionTemplate,
-  useMotionValue,
-} from "framer-motion";
-import { Sparkles } from "lucide-react";
 import Navigation from "@/components/Navigation";
-import Preloader from "@/components/Preloader";
-import HeroBackground from "@/components/HeroBackground";
-import MaskedReveal from "@/components/MaskedReveal";
-import GeometricShards from "@/components/GeometricShards";
 import ScrollToTop from "@/components/ScrollToTop";
+import HeroScene from "@/components/HeroScene";
 
 interface HeroClientProps {
-  aboutRef: React.RefObject<HTMLDivElement | null>;
   children: React.ReactNode;
 }
 
-// ⚡ Bolt: Extract static framer-motion variants outside component to prevent re-allocation on every render
-const heroVariants = {
-  hidden: { y: 100, opacity: 0 },
-  visible: {
-    y: 0,
-    opacity: 1,
-    transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] as const },
-  },
-};
+// Largest first, so each smaller and lighter ring sits on top
+const LENS_RINGS = [
+  { color: "#FF8438", size: "w-[210vw] stage:w-[88rem]", delay: "0.1s" },
+  { color: "#FF9140", size: "w-[150vw] stage:w-[62rem]", delay: "0.2s" },
+  { color: "#FFA04A", size: "w-[96vw] stage:w-[38rem]", delay: "0.3s" },
+];
 
-const containerVariants = {
-  visible: {
-    transition: { staggerChildren: 0.1, delayChildren: 0.5 },
-  },
-};
-
-export default function HeroClient({ aboutRef, children }: HeroClientProps) {
-  const { scrollY } = useScroll();
-  const [isLoading, setIsLoading] = useState(true);
-  const imageRef = useRef<HTMLDivElement>(null);
-
-  // Store layout params in ref to avoid re-renders
-  const layoutParams = useRef({
-    aboutOffset: 1000,
-    vh: 900,
-    stickyTargetY: 0,
-    triggerScroll: 1,
-  });
-
-  const layoutTrigger = useMotionValue(0);
+export default function HeroClient({ children }: HeroClientProps) {
+  const heroRef = useRef<HTMLElement>(null);
+  // Ambient character motion waits until the page is idle, so it never competes with loading
+  const [alive, setAlive] = useState(false);
 
   useEffect(() => {
-    // ⚡ Bolt: Debounce layout calculations to prevent layout thrashing and main-thread blocking during high-frequency window resize events
-    let resizeTimeout: NodeJS.Timeout;
+    const hero = heroRef.current;
+    if (!hero) return;
 
-    const performLayout = () => {
-      const vh = typeof window !== "undefined" ? window.innerHeight : 900;
-      const aboutOffset = aboutRef.current?.offsetTop || 1000;
-      const stickyTargetY = aboutOffset + vh * 0.65;
-      const triggerScroll = stickyTargetY - vh / 2;
+    // requestIdleCallback is missing in Safari, so fall back to a short timer there
+    const hasIdle = typeof window.requestIdleCallback === "function";
+    const startAmbient = () => setAlive(true);
+    const idleId = hasIdle
+      ? window.requestIdleCallback(startAmbient, { timeout: 2000 })
+      : window.setTimeout(startAmbient, 1200);
 
-      layoutParams.current = { aboutOffset, vh, stickyTargetY, triggerScroll };
-      layoutTrigger.set(Date.now());
+    const stop = () => {
+      if (hasIdle) window.cancelIdleCallback(idleId);
+      else window.clearTimeout(idleId);
     };
 
-    const handleResize = () => {
-      clearTimeout(resizeTimeout);
-      resizeTimeout = setTimeout(performLayout, 150);
-    };
+    // Reduced motion: the CSS leaves the hero still, so no listeners are needed
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return stop;
 
-    performLayout();
-    window.addEventListener("resize", handleResize);
+    // Scroll parallax. Progress is a 0-1 ratio of the hero's own height, so zoom does not change it.
+    let heroHeight = 1;
+    let progress = -1;
+    let scrollFrame = 0;
+    const applyScroll = () => {
+      scrollFrame = 0;
+      const next = Math.min(1, Math.max(0, window.scrollY / heroHeight));
+      if (next === progress) return;
+      progress = next;
+      hero.style.setProperty("--hero-p", next.toFixed(3));
+    };
+    const onScroll = () => {
+      if (!scrollFrame) scrollFrame = window.requestAnimationFrame(applyScroll);
+    };
+    const resizeObserver = new ResizeObserver(() => {
+      heroHeight = hero.offsetHeight || 1;
+      applyScroll();
+    });
+    resizeObserver.observe(hero);
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    // The character looks and leans toward a mouse pointer (-1 to 1 on each axis)
+    let look = { x: 0, y: 0 };
+    let pointerFrame = 0;
+    const applyPointer = () => {
+      pointerFrame = 0;
+      hero.style.setProperty("--hero-look-x", look.x.toFixed(3));
+      hero.style.setProperty("--hero-look-y", look.y.toFixed(3));
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      look = {
+        x: (event.clientX / window.innerWidth) * 2 - 1,
+        y: (event.clientY / window.innerHeight) * 2 - 1,
+      };
+      if (!pointerFrame) pointerFrame = window.requestAnimationFrame(applyPointer);
+    };
+    const onPointerLeave = () => {
+      look = { x: 0, y: 0 };
+      if (!pointerFrame) pointerFrame = window.requestAnimationFrame(applyPointer);
+    };
+    hero.addEventListener("pointermove", onPointerMove, { passive: true });
+    hero.addEventListener("pointerleave", onPointerLeave);
+
     return () => {
-      window.removeEventListener("resize", handleResize);
-      clearTimeout(resizeTimeout);
+      stop();
+      resizeObserver.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      hero.removeEventListener("pointermove", onPointerMove);
+      hero.removeEventListener("pointerleave", onPointerLeave);
+      if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
+      if (pointerFrame) window.cancelAnimationFrame(pointerFrame);
     };
-  }, [layoutTrigger, isLoading, aboutRef]);
-
-  const yVal = useTransform([scrollY, layoutTrigger], ([y]) => {
-    const currentScroll = typeof y === "number" ? y : 0;
-    const { triggerScroll, stickyTargetY, vh } = layoutParams.current;
-    const trigger = triggerScroll || 1;
-    const startY = vh * 0.3;
-
-    if (currentScroll >= trigger) {
-      return stickyTargetY - (currentScroll + vh / 2);
-    } else {
-      return startY * (1 - currentScroll / trigger);
-    }
-  });
-
-  const transformStyle = useMotionTemplate`translate(-50%, -50%) translateY(${yVal}px)`;
-
-  const maxScroll = 500;
-  const clampedScrollProgress = useTransform(scrollY, [0, maxScroll], [0, 1], {
-    clamp: true,
-  });
-
-  // Use opacity-only for the background colour shift — compositor safe, no repaint
-  const overlayOpacity = useTransform(clampedScrollProgress, [0, 1], [0, 0.6]);
-  const fontScale = useTransform(clampedScrollProgress, [0, 1], [1, 0.9]);
-  const scrollIndicatorOpacity = useTransform(clampedScrollProgress, [0, 1], [1, 0]);
+  }, []);
 
   return (
-    <div className="relative min-h-screen bg-[#8CE4FF] text-[#18181B] selection:bg-blue-100 selection:text-blue-900 bg-noise">
-      <AnimatePresence mode="wait">
-        {isLoading && <Preloader onComplete={() => setIsLoading(false)} />}
-      </AnimatePresence>
+    <div className="relative min-h-screen bg-paper text-ink selection:bg-sun selection:text-ink">
+      <Navigation />
+      <ScrollToTop />
 
-      {!isLoading && (
-        <>
-          <Navigation />
-          <ScrollToTop />
-
-          <main id="main-content" className="relative">
-            {/* HERO SECTION — background colour via tinted overlay (compositor-only opacity, no repaint) */}
-            <section
-              id="home"
-              className="fixed top-0 left-0 w-full h-screen flex items-center justify-center px-4 sm:px-6 bg-[#8CE4FF]"
-            >
-              <HeroBackground />
-
-              {/* Dark overlay that appears on scroll — opacity only, GPU composited */}
-              <motion.div
-                className="absolute inset-0 bg-gradient-to-b from-gray-900/0 via-gray-900/50 to-gray-900/70 pointer-events-none"
-                style={{ opacity: overlayOpacity }}
-              />
-
-              <motion.div
-                className="text-center w-full max-w-6xl mx-auto relative z-10"
-                style={{ scale: fontScale }}
-                initial="hidden"
-                animate="visible"
-                variants={containerVariants}
+      <main id="main-content" className="relative">
+        {/* HERO SECTION — statement, name and one character */}
+        <section
+          ref={heroRef}
+          id="home"
+          className={`relative min-h-[100svh] flex flex-col bg-tangerine pt-32 stage:pt-[7rem] overflow-hidden ${alive ? "hero-alive" : ""}`}
+        >
+          {/* Background: flat rings closing in on the character, like a lens finding focus */}
+          <div className="hero-lens absolute inset-0 pointer-events-none" aria-hidden="true">
+            {LENS_RINGS.map((ring) => (
+              <div
+                key={ring.color}
+                className={`absolute left-1/2 bottom-[11rem] aspect-square -translate-x-1/2 translate-y-1/2 ${ring.size}`}
               >
-                <MaskedReveal delay={0.2} className="mb-2 sm:mb-4">
-                  <h1 className="hero-title pt-4">Mohammad Raihan Rabbani</h1>
-                </MaskedReveal>
-
-                <MaskedReveal delay={0.4}>
-                  <h2 className="hero-tagline px-4 break-words">
-                    One Passionate Builder
-                  </h2>
-                </MaskedReveal>
-
-                <motion.div
-                  className="flex flex-wrap gap-3 sm:gap-4 justify-center pt-8 sm:pt-12 hero-cta"
-                  variants={heroVariants}
-                >
-                  <a
-                    href="#projects"
-                    className="px-6 py-3 sm:px-8 sm:py-4 text-sm sm:text-base bg-[#18181B] text-white font-medium rounded-full hover:bg-black transition-all hover:scale-105 shadow-lg hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239]"
-                  >
-                    View Selected Work
-                  </a>
-                  <a
-                    href="#contact"
-                    className="px-6 py-3 sm:px-8 sm:py-4 text-sm sm:text-base border-2 border-gray-800 text-[#18181B] font-medium rounded-full hover:bg-gray-50 transition-all hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA239]"
-                  >
-                    Get in Touch
-                  </a>
-                </motion.div>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1, transition: { delay: 1.5, duration: 1 } }}
-                className="absolute bottom-10 left-1/2 -translate-x-1/2 z-10"
-                style={{ opacity: scrollIndicatorOpacity }}
-              />
-            </section>
-
-            {/* Animated Profile Image */}
-            <motion.div
-              ref={imageRef}
-              className="fixed z-40 left-1/2 pointer-events-none will-change-transform"
-              style={{
-                top: "50%",
-                transform: transformStyle,
-                opacity: 1,
-              }}
-            >
-              <div className="relative w-auto h-[45vh] sm:h-[55vh] md:h-[65vh] max-h-[650px] aspect-[400/650]">
-                <motion.div
-                  initial={{ scale: 0.5, opacity: 0, y: 100 }}
-                  animate={{ scale: 1, opacity: 1, y: 0 }}
-                  transition={{
-                    type: "spring",
-                    stiffness: 200,
-                    damping: 15,
-                    delay: 0.6,
-                  }}
-                  className="w-full h-full"
-                >
-                  {/* Floating Loop — uses CSS animation via GeometricShards' parent */}
-                  <motion.div
-                    animate={{ y: [-12, 12, -12], rotate: [-1, 1.5, -1] }}
-                    transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                    className="w-full h-full relative"
-                  >
-                    <Image
-                      src="/cartoon-pose.png"
-                      alt="Raihan Rabbani"
-                      fill
-                      sizes="(max-width: 768px) 80vw, 400px"
-                      className="object-contain transition-all duration-700 drop-shadow-2xl relative z-10"
-                      priority
-                    />
-
-                    <GeometricShards />
-
-                    {/* Floating Badge */}
-                    <motion.div
-                      initial={{ scale: 0, opacity: 0, x: 20 }}
-                      animate={{ scale: 1, opacity: 1, x: 0 }}
-                      transition={{ delay: 1, type: "spring" }}
-                      className="absolute -bottom-6 -right-6 md:bottom-10 md:-right-10 bg-white/90 backdrop-blur-md p-3 sm:p-4 rounded-2xl shadow-xl border border-white/50 flex items-center gap-3 z-20 hover:scale-105 transition-transform cursor-default scale-75 sm:scale-100 origin-bottom-right"
-                    >
-                      <div className="bg-[#FFA239] p-2 rounded-full text-white shadow-sm">
-                        <Sparkles size={20} fill="currentColor" />
-                      </div>
-                      <div>
-                        <div className="text-[10px] text-gray-400 font-bold uppercase tracking-wider leading-none mb-1">
-                          Status
-                        </div>
-                        <div className="text-sm font-bold text-[#111111] leading-none">
-                          Building & Scaling 🚀
-                        </div>
-                      </div>
-                    </motion.div>
-                  </motion.div>
-                </motion.div>
+                <div className="anim-focus w-full h-full rounded-full" style={{ backgroundColor: ring.color, animationDelay: ring.delay }} />
               </div>
-            </motion.div>
+            ))}
+          </div>
 
-            {/* Spacer */}
-            <div className="h-screen" />
+          <div className="hero-text relative my-auto w-full px-5 text-center">
+            <h1 className="hero-title">
+              <span className="anim-line block">Mohammad</span>{" "}
+              <span className="anim-line block [animation-delay:0.12s]">Raihan Rabbani</span>
+            </h1>
+            <p className="mt-6 mx-auto max-w-[44rem] stage:max-w-[56rem] text-balance text-lg sm:text-2xl font-medium leading-snug">
+              AI engineer teaching machines to see, from leaf disease to road damage. Open to internships.
+            </p>
+          </div>
 
-            {/* SECTIONS — passed as children (server-rendered) */}
-            {children}
-          </main>
-        </>
-      )}
+          <div className="hero-character relative z-10 mx-auto w-[min(80vw,22rem)] stage:w-[23rem] pt-4 stage:pt-0">
+            <div className="hero-lean">
+              <div className="anim-rise">
+                <HeroScene />
+              </div>
+            </div>
+          </div>
+
+          {/* Ground wave that hands over to the next (cream) section */}
+          <svg
+            viewBox="0 0 1440 120"
+            preserveAspectRatio="none"
+            className="relative block w-full h-20 stage:h-[6rem] -mt-14 stage:-mt-[4.5rem]"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M0 56C180 4 330 6 520 42C700 76 850 78 1030 38C1190 4 1320 10 1440 40V120H0Z" fill="#2FA866" />
+            <path d="M0 96C220 56 420 60 640 88C860 114 1100 112 1440 72V120H0Z" fill="#FFF6E8" />
+          </svg>
+        </section>
+
+        {/* SECTIONS — server-rendered children */}
+        {children}
+      </main>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   images: {
     // Serve AVIF (smallest) then WebP — ~30-50% smaller than PNG/JPEG
     formats: ["image/avif", "image/webp"],

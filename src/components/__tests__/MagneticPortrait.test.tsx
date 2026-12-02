@@ -1,27 +1,17 @@
 import { render, fireEvent, screen } from '@testing-library/react';
 import MagneticPortrait from '../MagneticPortrait';
 
-// Mock framer-motion
-jest.mock('framer-motion', () => ({
-    motion: {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        div: ({ children, onMouseMove, onMouseEnter, onMouseLeave, className, style, ...props }: any) => (
-            <div
-                className={className}
-                style={style}
-                onMouseMove={onMouseMove}
-                onMouseEnter={onMouseEnter}
-                onMouseLeave={onMouseLeave}
-                {...props}
-            >
-                {children}
-            </div>
-        )
-    },
-    useMotionValue: jest.fn((val) => ({ set: jest.fn(), get: () => val })),
-    useSpring: jest.fn((val) => val),
-    useTransform: jest.fn((val) => val),
-}));
+const mockRect = {
+    width: 400,
+    height: 500,
+    top: 100,
+    left: 100,
+    bottom: 600,
+    right: 500,
+    x: 100,
+    y: 100,
+    toJSON: () => {}
+};
 
 describe('MagneticPortrait', () => {
     it('renders without crashing', () => {
@@ -33,18 +23,6 @@ describe('MagneticPortrait', () => {
     it('optimizes getBoundingClientRect calls', () => {
         const { container } = render(<MagneticPortrait />);
         const wrapper = container.firstChild as HTMLElement;
-
-        const mockRect = {
-            width: 400,
-            height: 500,
-            top: 100,
-            left: 100,
-            bottom: 600,
-            right: 500,
-            x: 100,
-            y: 100,
-            toJSON: () => {}
-        };
 
         const spy = jest.spyOn(wrapper, 'getBoundingClientRect').mockReturnValue(mockRect);
 
@@ -68,5 +46,29 @@ describe('MagneticPortrait', () => {
         expect(spy).toHaveBeenCalledTimes(2); // Increased to 2
 
         spy.mockRestore();
+    });
+
+    it('hands the pointer position to the tilt as CSS variables and resets them on leave', () => {
+        const { container } = render(<MagneticPortrait />);
+        const wrapper = container.firstChild as HTMLElement;
+        const tilt = wrapper.firstChild as HTMLElement;
+
+        jest.spyOn(wrapper, 'getBoundingClientRect').mockReturnValue(mockRect);
+        const frameSpy = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+            callback(0);
+            return 1;
+        });
+
+        fireEvent.mouseEnter(wrapper);
+        // Right edge, vertical middle: x is +0.5 and y is 0
+        fireEvent.mouseMove(wrapper, { clientX: 500, clientY: 350, pageX: 500, pageY: 350 });
+        expect(tilt.style.getPropertyValue('--tilt-x')).toBe('0.500');
+        expect(tilt.style.getPropertyValue('--tilt-y')).toBe('0.000');
+
+        fireEvent.mouseLeave(wrapper);
+        expect(tilt.style.getPropertyValue('--tilt-x')).toBe('0.000');
+        expect(tilt.style.getPropertyValue('--tilt-y')).toBe('0.000');
+
+        frameSpy.mockRestore();
     });
 });

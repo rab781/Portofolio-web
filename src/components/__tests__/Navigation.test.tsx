@@ -1,12 +1,5 @@
-import { render, act, screen } from '@testing-library/react';
+import { render, act, screen, fireEvent } from '@testing-library/react';
 import Navigation from '../Navigation';
-
-// Mock framer-motion hooks used by Navigation
-jest.mock('framer-motion', () => ({
-  ...jest.requireActual('framer-motion'),
-  useScroll: () => ({ scrollY: 0 }),
-  useMotionValueEvent: jest.fn(),
-}));
 
 // Mock IntersectionObserver
 let observerCallback: (entries: Partial<IntersectionObserverEntry>[]) => void;
@@ -24,9 +17,15 @@ const mockIntersectionObserver = jest.fn((cb) => {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 window.IntersectionObserver = mockIntersectionObserver as any;
 
+function setScrollY(value: number) {
+  Object.defineProperty(window, 'scrollY', { value, configurable: true, writable: true });
+  window.dispatchEvent(new Event('scroll'));
+}
+
 describe('Navigation', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true, writable: true });
 
     // Mock requestAnimationFrame to run immediately
     jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
@@ -67,39 +66,46 @@ describe('Navigation', () => {
     expect(aboutLink).toHaveAttribute('aria-current', 'true');
 
     // Check if 'home' link is inactive
-    // Use getByText to specifically target the text link "Home" and not the logo link which also has aria-label="Home"
+    // Use getByText to specifically target the text link "Home" and not the logo link, whose name is "RAB. Home"
     const homeLink = screen.getByText('Home');
     expect(homeLink).not.toHaveAttribute('aria-current');
   });
 
-  it('updates scrolled state on scroll via useMotionValueEvent', () => {
-    // We need to capture the useMotionValueEvent callback provided by framer-motion
-    let motionValueCallback: (latest: number) => void;
-    jest.requireMock('framer-motion').useMotionValueEvent = jest.fn((val, evt, cb) => {
-      motionValueCallback = cb;
-    });
-
+  it('shrinks the bar once the page is scrolled past 20px', () => {
     render(<Navigation />);
 
     const nav = screen.getByRole('navigation');
     expect(nav).toHaveClass('py-4');
 
-    // Simulate scrolling down past 20px via the framer-motion hook
     act(() => {
-      if (motionValueCallback) {
-        motionValueCallback(50);
-      }
+      setScrollY(50);
     });
-
     expect(nav).toHaveClass('py-3');
 
-    // Simulate scrolling up
     act(() => {
-      if (motionValueCallback) {
-        motionValueCallback(0);
-      }
+      setScrollY(0);
     });
-
     expect(nav).toHaveClass('py-4');
+  });
+
+  it('names the logo link with its visible text', () => {
+    render(<Navigation />);
+
+    // Speech-input users say what they see, so the name must contain "RAB."
+    expect(screen.getByRole('link', { name: /RAB\./ })).toHaveAttribute('href', '#home');
+  });
+
+  it('hands focus back to the menu button when Escape closes the menu', () => {
+    render(<Navigation />);
+
+    fireEvent.click(screen.getByRole('button', { name: /open menu/i }));
+    const aboutLinks = screen.getAllByRole('link', { name: 'About' });
+    const menuLink = aboutLinks[aboutLinks.length - 1];
+    menuLink.focus();
+    expect(menuLink).toHaveFocus();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+
+    expect(screen.getByRole('button', { name: /open menu/i })).toHaveFocus();
   });
 });

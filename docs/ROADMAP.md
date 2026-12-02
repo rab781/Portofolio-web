@@ -1,0 +1,233 @@
+# Roadmap Pengembangan Portofolio — Mohammad Raihan Rabbani
+
+> Dokumen ini berawal dari audit kode (`src/`, `public/`, `package.json`, `next.config.ts`) per 18 Nov 2026. Bagian 2 menggambarkan kondisi saat audit.
+> Status per 2 Des 2026: **halaman utama dan halaman detail proyek sudah ditata ulang dengan arah desain baru (lihat 3.0). Audit performa, bundel, dan aksesibilitas pada build produksi lokal sudah dijalankan (lihat Fase 5). Belum dirilis.**
+
+---
+
+## 1. Tujuan
+
+1. **Menarik dilihat**: punya satu ide visual yang jelas, bukan campuran banyak gaya.
+2. **Ringan dan cepat**: cepat dibuka di HP kelas menengah dan jaringan biasa.
+3. **Stabil di semua layar**: HP, tablet, laptop, monitor lebar, dan tetap rapi saat zoom 50%–400%.
+4. **Menunjukkan seluruh keahlian**: AI/ML, Computer Vision, Data, Full-stack, Leadership, dengan bukti berupa proyek.
+5. **Menghasilkan hasil nyata**: recruiter, dosen, atau klien bisa menghubungi Anda dengan 1–2 klik.
+
+### Target terukur (Definition of Done)
+
+| Metrik | Target |
+|---|---|
+| Lighthouse Mobile (Performance / A11y / SEO / Best Practices) | ≥ 90 / ≥ 95 / ≥ 95 / ≥ 95 |
+| LCP / CLS / INP | < 2,5 s / < 0,1 / < 200 ms |
+| JS awal halaman utama (gzip) | < 150 KB |
+| Total gambar di atas lipatan | < 300 KB |
+| Lebar uji | 320 px – 2560 px |
+| Zoom | Desktop (mouse, layar mendatar): layout tidak berubah saat zoom. HP/tablet: dinamis, tanpa scroll horizontal |
+| Konten tanpa JS | Teks, link, dan kontak tetap terbaca |
+
+---
+
+## 2. Hasil Audit Kondisi Sekarang
+
+### 2.1 Mengapa terasa berat
+
+| # | Temuan | Lokasi | Dampak |
+|---|---|---|---|
+| P1 | Seluruh halaman dibungkus `dynamic(..., { ssr: false })`. Semua section ikut menjadi client-only. | `PageShell.tsx`, `HeroClient.tsx` | HTML awal kosong (layar putih), SEO lemah, LCP buruk. Komentar "server-rendered" di kode tidak benar. |
+| P2 | Preloader paksa 1,6 s + animasi keluar 0,8 s sebelum konten muncul. | `Preloader.tsx` | Pengunjung menunggu ±2,4 s tanpa alasan. |
+| P3 | 4 orb blur 100–130 px berukuran viewport dan fixed di semua halaman, ditambah noise SVG feTurbulence, ditambah `will-change-transform` di semuanya. | `GradientMesh.tsx`, `globals.css` | Beban GPU tinggi, scroll patah-patah di HP. |
+| P4 | Efek terus-menerus: potret melayang (Framer Motion infinite), `GeometricShards`, custom cursor dengan `mix-blend-difference`, listener mousemove ganda, 3 baris marquee (Skills). | `HeroClient`, `CustomCursor`, `HeroBackground`, `Skills` | Main thread dan compositor sibuk sepanjang waktu. |
+| P5 | Banyak `backdrop-blur` (nav, kartu Experience, kartu Skills) dan `useSpring` scroll di Experience. | `Experience.tsx`, `Navigation.tsx` | Repaint mahal di perangkat low-end. |
+| P6 | Gambar proyek terlalu besar: `ecommerce.png` 1,9 MB, `restoration.jpg` 1 MB, `fraud.jpg` 765 KB, `presentation.jpg` 733 KB. `1.png` (317 KB) dan `logo.png` (248 KB) tidak dipakai. | `public/` | Boros bandwidth. |
+| P7 | `framer-motion` dipakai di hampir semua komponen, ditambah CSS animasi dan `style jsx`. Ada beberapa sistem animasi yang bercampur. | seluruh `components/` | Bundle besar, perilaku sulit diprediksi. |
+
+### 2.2 Mengapa desain terasa berantakan
+
+| # | Temuan | Dampak |
+|---|---|---|
+| D1 | Potret dan hero memakai posisi `fixed` dengan hitungan JS berbasis `vh` (`stickyTargetY`, `triggerScroll`). | Rusak saat zoom, resize, atau browser mobile yang bar alamatnya naik-turun. Ini penyebab utama "zoom in/out berpengaruh". |
+| D2 | About punya spacer kosong `h-[45vh] md:h-[60vh]` untuk "menampung" potret yang melayang. | Ada ruang kosong besar yang membingungkan. |
+| D3 | Terlalu banyak warna dan gaya: biru langit, kuning, oranye, merah, teal, abu. Setiap section punya aksen berbeda (oranye, teal, merah). Latar bergantian putih, abu, hitam, titik-titik, gradient blob. | Tidak ada identitas tunggal, terlihat seperti kumpulan template. |
+| D4 | Font body memakai **Barlow Condensed** (font sempit). Heading DM Sans. Ada tambahan `font-serif italic` acak. | Teks panjang melelahkan dibaca, hierarki tidak konsisten. |
+| D5 | Urutan menu (Skills, Projects, Experience) tidak sama dengan urutan halaman (Experience, Certificates, Skills, Projects). Certificates tidak ada di menu. | Navigasi membingungkan. |
+| D6 | Skills berupa marquee 3 baris yang terus bergerak, kartu 180 px, dan badge "Years" self-rated. Keyframe `-33.33%` padahal daftar digandakan 2x (seharusnya -50%). | Sulit dibaca, loop-nya melompat, tidak ada bukti keahlian. |
+| D7 | Proyek ditampilkan sebagai kartu sticky bertinggi tetap 500 px. | Di layar pendek atau zoom besar, konten terpotong atau tumpang tindih. |
+| D8 | CSS hero tertulis "Inspired by mindmarket.com". | Perlu identitas visual sendiri. |
+| D9 | Dua lockfile (`package-lock.json` dan `pnpm-lock.yaml`), nama paket `nest.js`, README masih template. | Tidak rapi dan berisiko saat deploy. |
+
+### 2.3 Kekurangan isi (konten)
+
+| # | Kekurangan | Kenapa penting |
+|---|---|---|
+| C1 | **Form kontak tidak mengirim apa pun.** `/api/contact` hanya `console.log`. Pesan pengunjung hilang. | Kehilangan peluang kerja atau kolaborasi. |
+| C2 | **Link sosial placeholder**: LinkedIn mengarah ke `linkedin.com`, GitHub ke `github.com`, Twitter ke `twitter.com`. | Terlihat tidak profesional. |
+| C3 | Link GitHub 3 dari 4 proyek mengarah ke profil (`github.com/rab781`), bukan repo. Tidak ada demo atau live link. | Klaim proyek tidak bisa diverifikasi. |
+| C4 | Gambar proyek tidak sesuai isi. Road Damage memakai `restoration.jpg`, RabTradeBot memakai `fraud.jpg`, `dashboard.jpg` berukuran **0 byte** (rusak). Tidak ada screenshot, hasil model, atau diagram. | Proyek AI paling kuat kalau divisualkan (bounding box, ROC, dashboard). |
+| C5 | Metrik tidak baku. "91% accuracy" untuk object detection sebaiknya mAP/precision/recall. Hasil proyek coffee leaf tidak punya angka. | Kredibilitas teknis. |
+| C6 | Statistik About rusak: angka "2+" tidak punya label yang menempel (label "Projects Shipped" terpisah di kolom lain). Hanya 1 statistik. Ada typo "Artifical". | Terlihat tidak selesai. |
+| C7 | Skills tidak lengkap dan tidak sinkron. Ikon React, Next.js, TypeScript, Docker, Streamlit, Laravel sudah ada di kode tetapi tidak ada di `skills.ts`. Tidak ada PyTorch/OpenCV, FastAPI, SQL tooling, BI/visualisasi, MLOps. Soft skill diberi "advanced N tahun". | Keahlian yang sebenarnya tidak terlihat. |
+| C8 | Tidak ada section **Education**, **status ketersediaan** (open to intern/freelance), **research/publikasi**, **lomba/penghargaan**, atau **rekomendasi/testimoni** (dosen, lab). | Recruiter butuh info ini dalam 10 detik pertama. |
+| C9 | Tidak ada halaman atau tombol **Resume** yang jelas di hero. CV hanya 6 KB (cek apakah isinya sudah lengkap dan terkini). | CTA utama recruiter. |
+| C10 | SEO dan sharing: tidak ada OG image, `sitemap`, `robots`, structured data (Person), ikon/favicon yang sesuai. `lang="en"` tetapi nama sertifikat berbahasa Indonesia. | Preview link di WhatsApp/LinkedIn kosong, sulit ditemukan di Google. |
+| C11 | Nomor telepon pribadi tampil terbuka. | Risiko spam. Pertimbangkan tombol WhatsApp atau tampil setelah klik. |
+| C12 | Tidak ada analytics ringan (misalnya Vercel Analytics atau Plausible). | Tidak bisa tahu section mana yang dibaca. |
+
+---
+
+## 3. Arah Desain
+
+### 3.0 Arah yang berlaku (2 Des 2026)
+- **Referensi:** bahasa visual mindmarket.com (blok warna penuh per bagian, judul besar, kartu navigasi melayang, sudut membulat). Ilustrasi, logo, dan teks mereka tidak disalin.
+- **Hero:** berpusat pada teks (nama + satu kalimat) dengan satu karakter SVG orisinal yang akan diganti nanti. Tanpa tombol. Latar oranye dengan lingkaran konsentris, parallax saat scroll, dan gerak mengikuti mouse.
+- **Bagian lain:** About (krem), Experience (hijau), Education (krem), Certifications (biru), Skills (gelap), Selected Work (kartu warna), Contact (kuning, "Let's connect").
+- **Font:** Bricolage Grotesque (judul) dan Inter (isi).
+- **Zoom desktop dikunci** atas permintaan pemilik: ukuran akar mengikuti viewport. Konsekuensinya, pengunjung desktop tidak bisa memperbesar teks lewat zoom (bertentangan dengan WCAG 1.4.4).
+- **Deploy:** ke server sendiri.
+
+> Subbagian 3.1–3.5 di bawah adalah **usulan awal** dan sudah digantikan oleh 3.0.
+
+### 3.1 Referensi Awwwards
+Daftar referensi yang sudah saya verifikasi ada di **[`docs/REFERENCES.md`](./REFERENCES.md)**. Silakan cek satu per satu dan pilih 2–3 yang Anda suka; pilihan itu akan menentukan arah visual final.
+
+> Koreksi: versi awal dokumen ini menulis Tom de Koning sebagai SOTD 14 Nov 2026. Itu salah (tanggal tersebut milik situs lain di daftar yang sama). Status penghargaan Tom de Koning belum saya verifikasi.
+
+### 3.2 Konsep: "Seeing like a machine"
+Anda AI Engineer yang fokus Computer Vision (YOLOv8, deteksi penyakit daun), jadi motif visualnya diambil dari **output deteksi objek**:
+
+- Kotak bounding-box tipis dengan label kecil, misalnya `engineer 0.97`, `builder 0.94`, untuk membingkai judul, kartu proyek, dan hover.
+- Label mikro bergaya monospace (indeks `01 / 05`, koordinat, confidence).
+- Hero: nama sangat besar, dengan bounding-box yang "memindai" nama saat pertama dimuat dan mengikuti pointer secara halus di desktop.
+
+Ini unik untuk Anda, ringan (CSS/SVG, tanpa WebGL), dan langsung mengkomunikasikan keahlian sebelum orang membaca apa pun.
+
+### 3.3 Sistem desain
+| Elemen | Usulan |
+|---|---|
+| Palet | Satu latar netral hangat (`#F4F1EA`), tinta (`#0E0E0C`), **satu** aksen (oranye Anda, sekitar `#FF6A1F`/`#FFA239` yang diuji kontrasnya). Mode gelap opsional pada Fase 5. Hapus biru, kuning, merah, teal. |
+| Tipografi | Display: grotesk tegas (mis. Space Grotesk / Bricolage Grotesque). Body: sans mudah dibaca (mis. Inter/Geist), **bukan** font condensed. Label: monospace (mis. JetBrains Mono). Semua lewat `next/font`, maksimal 3 keluarga. |
+| Ukuran | Tipografi fluid `clamp()` dengan satuan `rem`. Spasi dengan skala tetap (4/8/12/16/24/40/64/96). |
+| Grid | 12 kolom di desktop, 4 kolom di HP, `max-width` dalam `rem`/`ch`. |
+| Komponen | Tombol, tag, kartu proyek, baris pengalaman, input form, semuanya 1 gaya dan state lengkap (hover, focus, active, disabled, error). |
+
+### 3.4 Urutan section (satu alur cerita)
+1. **Hero**: nama, satu kalimat nilai ("AI Engineer — computer vision & data"), status ketersediaan, CTA *Lihat proyek* dan *Unduh CV*, foto/ilustrasi.
+2. **Selected Work**: daftar proyek besar bergaya indeks (nomor, judul, tag, tahun) dengan preview gambar saat hover (desktop) atau kartu vertikal (HP).
+3. **About**: 2 paragraf singkat + 3–4 statistik berlabel.
+4. **Skills**: dikelompokkan menurut bidang, setiap skill ditautkan ke proyek sebagai bukti. Tanpa marquee.
+5. **Experience & Leadership**: timeline vertikal sederhana (tanpa glassmorphism).
+6. **Education, Certifications, Research**: ringkas, satu section.
+7. **Contact + Footer**: email, WhatsApp, form yang benar-benar terkirim, link sosial asli.
+
+### 3.5 Gerak (motion)
+- **Prinsip**: gerak hanya untuk menjelaskan urutan, bukan dekorasi terus-menerus.
+- **Tumpukan**: GSAP + ScrollTrigger untuk hero dan 1–2 sequence; **Lenis** sebagai satu-satunya smooth-scroll, aktif hanya di desktop pointer-halus; reveal sederhana lewat CSS.
+- **Aksesibilitas**: hormati `prefers-reduced-motion` (tampilkan keadaan akhir langsung), HP/touch memakai scroll native.
+- **Tanpa**: preloader paksa, cursor kustom global, orb blur, efek terus-menerus di luar layar.
+- **Three.js/WebGL**: *tidak* dipakai (berat untuk HP, tidak sepadan). Efek bounding-box cukup CSS/SVG.
+
+---
+
+## 4. Fase Pengerjaan
+
+### Fase 0 — Audit dan Roadmap ✅
+- [x] Audit kode, aset, dan konten
+- [x] Dokumen roadmap ini
+
+### Fase 1 — Keputusan dan Inventaris Konten (±1–2 hari)
+**Keputusan yang sudah diambil (18–30 Nov 2026):**
+- [x] Tujuan utama: **magang / mencari kerja (posisi target: AI Engineer)**. CTA utama: *Unduh CV*, *View Selected Work*, dan *Hubungi saya*. Fokus konten: proyek AI/CV, metrik, dan pengalaman organisasi.
+- [x] Bahasa: **Indonesia + Inggris** (toggle — dijadwalkan pada fase berikutnya; konten utama sementara bahasa Inggris).
+- [x] Foto profesional **ditunda**. Hero memakai karakter SVG (`HeroScene`) dan About memakai ilustrasi kartun di slot foto (`MagneticPortrait`), keduanya mudah diganti nanti.
+- [x] Link terkonfirmasi: GitHub `github.com/rab781`, LinkedIn `linkedin.com/in/mohammadraihanrabbani/`, Email `raihanrabbani199@gmail.com` (typo sudah diperbaiki), Instagram `rrab.1`. Nomor WA/telepon dihapus dari halaman kontak demi privasi.
+- [x] Referensi desain dipilih: **#1 Artem Shcherban, #2 Brandon Yasin, #6 Sean Currlin** (lihat `docs/REFERENCES.md`).
+- [x] Seleksi proyek: lihat **`docs/PROJECT_SELECTION.md`**. Tier A: Deteksi-Daun-kopi, Project-Comvis, SIMT-Kompetisi-Explorer, Auto-Clip, RabTradebot.
+- [x] Konfirmasi nasib proyek: Road Damage Detection dikonfirmasi sebagai proyek terpisah mata kuliah Deep Learning; RabTradebot belum ada metrik backtest.
+- [x] Data akademik dilengkapi: Universitas Jember, S1 Sistem Informasi Semester 7 (Aug 2023 – Present), GPA 3.89/4.00, 1st Place National Abdidaya Ormawa 2025, TOEFL 500.
+
+**Masih butuh input (untuk tahap rilis/demo):**
+- [ ] Kumpulkan screenshot asli / bukti deployment proyek (saat ini memakai ilustrasi konseptual WebP sementara) serta demo Hugging Face Spaces untuk Deteksi-Daun-kopi.
+- [ ] Rapikan `public/CV - Mohammad Raihan Rabbani.pdf`: masih memuat nomor HP serta teks "Start Date Missing" dan "Issue Date Missing". Data situs sudah mengikuti CV (16 mata praktikum, BEM sejak Des 2025).
+- [ ] Buat akun Resend (`RESEND_API_KEY`) untuk pengiriman email dan tentukan domain server.
+
+### Fase 2 — Fondasi Teknis dan Pembersihan (±1–2 hari)
+- [x] Pilih satu package manager (`npm` / `package-lock.json`), ganti nama paket (`portofolio-web`), perbarui `README.md` & `.env.example`.
+- [x] Hapus aset tak terpakai (`1.png`, `logo.png`, `*.svg` bawaan Next, `dashboard.jpg` kosong, gambar lama tak sesuai, `docs/mindmarket-fonts.md`, komponen legacy tak terpakai).
+- [x] Siapkan gambar preview proyek konseptual berformat WebP (< 30 KB per gambar) sambil menunggu screenshot deploy asli.
+- [x] Rancang ulang struktur: `PageShell` menjadi **Server Component** tanpa `dynamic(ssr:false)` dan tanpa Preloader paksa.
+- [x] Siapkan token desain (`@theme` Tailwind: `#F4F1EA`, `#0E0E0C`, `#FF6A1F`) dan font via `next/font` (`Space Grotesk`, `Inter`, `JetBrains Mono`).
+- [x] Siapkan CI ringan (`.github/workflows/ci.yml`): `lint`, `typecheck`, `test`, `build` pada setiap PR.
+
+### Fase 3 — Desain dan Bangun Ulang Halaman (±4–6 hari)
+- [x] Hero baru (tanpa `fixed` + hitungan `vh`; `min-height: 100svh`; nama, satu kalimat termasuk status magang, dan satu karakter). Akses CV lewat tombol Resume di navigasi desktop dan tombol di About.
+- [x] Navigasi baru (urutan menu = urutan halaman, menu mobile responsif yang dapat diakses keyboard).
+- [x] Selected Work: indeks proyek + halaman detail case study (`Next Case Study` + label ilustrasi konseptual).
+- [x] About (statistik nyata, tanpa spacer kosong), Skills (grid kategorikal tanpa marquee), Experience, Education & Achievements, Contact/Footer.
+- [x] Hapus komponen lama yang tidak dipakai (`GradientMesh`, `GeometricShards`, `CustomCursor`, `Preloader`, `DecryptedText`, `CircularBadge`, `ScrollLine`, `useScrollAnimation`, `bezier`), dan perbarui tes.
+- [x] Tata ulang About sampai Contact mengikuti arah 3.0; konten terbaca tanpa JavaScript.
+- [ ] Uji visual lintas breakpoint (320–2560 px) & zoom (50%–400%) di browser nyata. Simulasi ukuran viewport sudah dicek; zoom Ctrl +/- sungguhan dan perangkat asli belum.
+- [x] Pastikan tinggi tidak dipatok px (hapus `h-[500px]`), gunakan `min-h`, `aspect-ratio`, `clamp()`, dan `@media (prefers-reduced-motion: reduce)`.
+
+### Fase 4 — Gerak dan Interaksi (±2–3 hari)
+> Hero sudah punya parallax scroll dan gerak mengikuti mouse, digerakkan lewat variabel CSS (tanpa framer-motion, lihat Fase 5). Daftar di bawah disusun untuk arah lama dan perlu ditinjau ulang.
+
+- [ ] Intro hero (bounding-box memindai nama), reveal judul per kata dengan teks yang tetap bisa diakses.
+- [ ] Hover preview pada indeks proyek (desktop), tap state yang jelas di HP.
+- [ ] Lenis + ScrollTrigger terhubung benar dan dibersihkan saat unmount; nonaktif untuk touch dan reduced-motion.
+- [ ] Transisi halaman antar case study yang halus.
+
+### Fase 5 — Performa, Aksesibilitas, SEO (±2 hari)
+- [x] Audit Lighthouse pada build produksi lokal (2 Des 2026, Lighthouse 13.6, mobile dengan simulasi CPU 4× lebih lambat). Performance mobile median **92,5** (6 run, rentang 87–98; sebelum perbaikan ±82), Accessibility / Best Practices / SEO **100**, LCP ±0,9–1,0 s, CLS 0,035, TBT median 344 ms (sebelumnya 660–980 ms). Desktop 100 / 100 / 100 / 100. Penyebab yang diperbaiki: animasi hero yang berjalan terus (kini berhingga dan baru mulai saat browser idle), `framer-motion` (dibuang), dan layout bagian bawah layar yang dihitung sekaligus (kini `content-visibility: auto`). Hasil antar-run naik-turun ±5 poin, dan sekali terukur 77 di luar pola. INP tidak bisa diukur di lab.
+- [ ] Sisa catatan Lighthouse yang sengaja belum dikerjakan karena dampaknya kecil: CSS 10 KB memblokir render ±160 ms (bisa dicoba `experimental.inlineCss`), "JavaScript lama" 11 KB berada di chunk runtime Next (bukan kode sendiri), dan CLS 0,035 akibat pertukaran font web (di bawah ambang 0,1).
+- [ ] Ulangi Lighthouse dan PageSpeed Insights pada domain publik setelah deploy (jalur Cloudflare Tunnel, kompresi, dan cache berbeda dari server lokal). Pertimbangkan `alternates.canonical` per halaman karena versi Vercel dan domain sendiri bisa sama-sama terindeks.
+- [x] Analisis bundle (`@next/bundle-analyzer`) dan buang `framer-motion`: gerak hero, navigasi, potret, dan carousel sekarang CSS + variabel CSS. JS awal halaman utama menurut `next build` turun dari 163 KB menjadi **119 KB** (target < 150 KB). Sisa chunk besar adalah runtime React/Next (53 KB + 46 KB) dan tidak bisa dikecilkan dari sisi aplikasi. Mengubah `browserslist` ke browser modern sudah dicoba dan tidak mengubah ukuran chunk, jadi tidak dipakai.
+- [x] `next/image` dengan `sizes`, `priority` hanya untuk gambar hero, lazy untuk sisanya.
+- [x] A11y pada build produksi lokal (2 Des 2026), tolok ukur: aturan proyek (teks ≥ 4,5:1) dan WCAG 2.2 AA untuk sisanya. Kontras diukur sebagai pasangan teks/latar, fokus terlihat di semua kontrol, urutan Tab mengikuti urutan baca, label form, skip link, nama aksesibel (logo, tombol ikon, tautan CV), bahasa bagian berbahasa Indonesia (`lang="id"` pada judul sertifikat), target ≥ 24 px, dan animasi dibuat terbatas (≤ 5 detik, WCAG 2.2.2). Menu mobile ditutup dengan Escape dan fokus kembali ke tombolnya.
+- [ ] A11y yang belum bisa dinilai: pembaca layar (NVDA/VoiceOver), Safari dan Firefox, perangkat nyata, dan zoom Ctrl +/- sungguhan. Kekurangan yang diketahui dan disengaja: zoom desktop dikunci (WCAG 1.4.4 dan 1.4.10), lihat 3.0 dan bagian 6.
+- [x] SEO: metadata per halaman, `opengraph-image.tsx`, `sitemap.ts`, `robots.ts`, JSON-LD `Person`.
+- [ ] Mode gelap (opsional) dan toggle bahasa (Indonesia + Inggris).
+- [ ] Analytics ringan.
+
+### Fase 6 — Fitur Kontak yang Berfungsi dan Rilis (±1 hari)
+- [x] Form kontak mengirim email sungguhan via Resend REST API + validasi server + proteksi spam (honeypot + rate-limit per IP). API key lewat environment variable (`RESEND_API_KEY`).
+- [x] Tombol email langsung + copy; nomor telepon mentah sudah dihapus dari halaman kontak.
+- [ ] Uji lintas browser (Chrome, Safari iOS, Firefox, Samsung Internet) dan perangkat nyata.
+- [x] Siapkan deploy Docker ke server sendiri: `NEXT_PUBLIC_SITE_URL` saat build, `.env` ke container, `.env*` di luar image, pengguna non-root, healthcheck, dan batas form kontak lewat `CF-Connecting-IP` (lihat `docs/DEPLOY.md`). Image belum di-build dengan konfigurasi ini karena Docker Desktop tidak menyala.
+- [ ] Jalankan deploy di server (isi `.env`, build, verifikasi), lalu cek OG preview di WhatsApp/LinkedIn.
+
+### Fase 7 — Perawatan Berkelanjutan (opsional)
+- [ ] Section "Notes/Blog" singkat (tulisan teknis tentang proyek, SEO jangka panjang).
+- [ ] Tambah proyek baru dan perbarui metrik setiap selesai.
+- [ ] Tinjau analytics tiap bulan dan sesuaikan konten.
+
+---
+
+## 5. Quick Wins (status per 30 Nov 2026)
+
+1. ✅ Ganti link sosial placeholder dengan URL asli (C2) + perbaiki typo email `raihanrabbani199@gmail.com`.
+2. ✅ Perbaiki gambar proyek yang salah atau rusak (`dashboard.jpg` 0 byte dihapus; 6 cover ilustrasi konseptual WebP disiapkan sementara sambil menunggu screenshot deploy asli).
+3. ✅ Matikan Preloader, `GradientMesh`, `CustomCursor`, dan hapus `dynamic(ssr:false)` agar HTML awal langsung ter-render.
+4. ✅ Hubungkan `/api/contact` ke layanan email Resend (C1) + honeypot + rate limit (tinggal pasang `RESEND_API_KEY` saat deploy).
+5. ✅ Gunakan gambar WebP ringan (< 30 KB untuk cover konseptual proyek, 109 KB untuk `coffee.webp`).
+6. ✅ Perbaiki label statistik About (Projects, GPA 3.89, 16 Lab Courses, disamakan dengan CV), perbaiki `Skills` tanpa marquee melompat.
+7. ✅ Sinkronkan urutan menu dengan urutan halaman dan tambahkan Education & Achievements (Universitas Jember Sem 7, Abdidaya Ormawa 2025).
+
+---
+
+## 6. Risiko dan Keputusan Terbuka
+
+| Item | Catatan |
+|---|---|
+| Ketersediaan bukti proyek | Screenshot deploy asli belum tersedia; sementara memakai ilustrasi konseptual berlabel jelas. Segera ganti dengan screenshot asli setelah proyek di-deploy. |
+| Foto vs ilustrasi | Karakter hero (SVG) dan ilustrasi di About bergaya berbeda; ganti keduanya dengan satu karya atau foto yang konsisten. |
+| Zoom desktop | Layout dikunci, sehingga teks tidak bisa diperbesar lewat zoom. Kompromi yang mungkin: kunci hanya sampai 150%. |
+| Bahasa | Konten saat ini berbahasa Inggris; toggle ID + EN dapat ditambahkan pada iterasi berikutnya. |
+| Scope gerak | Efek berat (`GradientMesh`, `Preloader`, `CustomCursor`, marquee) sudah dihapus dan `prefers-reduced-motion` dihormati. |
+| Kebijakan privasi | Nomor HP sudah dihapus dari halaman kontak; jangan lupa hapus juga jika ada di versi PDF CV yang diunggah ke `public/`. |
+
+---
+
+## 7. Langkah Berikutnya
+
+1. Jalankan deploy ke server sendiri mengikuti `docs/DEPLOY.md` (isi `.env` dengan domain dan `RESEND_API_KEY`).
+2. Rapikan PDF CV dan ganti cover proyek konseptual dengan screenshot asli setelah proyek di-deploy.
+3. Opsional: lanjut ke Fase 4/5 (toggle ID/EN, Lighthouse dan PageSpeed ulang di domain publik, uji lintas browser dan perangkat nyata, Hugging Face Space untuk Deteksi-Daun-kopi).

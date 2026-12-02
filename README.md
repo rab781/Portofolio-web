@@ -1,97 +1,70 @@
-# Portfolio Website
+# Mohammad Raihan Rabbani — AI Engineer Portfolio
 
-> A production-ready Next.js 15 developer portfolio template with TypeScript, Tailwind CSS, and Framer Motion.
+Personal portfolio website built with **Next.js 15**, **React 19**, **TypeScript**, and **Tailwind CSS 4**, showcasing Computer Vision models, Data Engineering pipelines, and applied AI software projects.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+## Stack
 
-## Why This Exists
+- **Framework:** Next.js 15 (App Router, SSR/SSG)
+- **Language:** TypeScript 5
+- **Styling:** Tailwind CSS 4 (`Bricolage Grotesque`, `Inter`, `JetBrains Mono` via `next/font`)
+- **Email Service:** Resend REST API (`/api/contact`)
+- **Testing:** Jest 30 + React Testing Library
 
-Building a modern, accessible, and performant developer portfolio from scratch takes time away from what you actually want to showcase: your projects and skills. This template provides a pre-configured foundation with responsive design, dark mode, and smooth animations out of the box. You write your content, and the template handles the presentation.
+## Getting Started
 
-## Quick Start
+### Prerequisites
+- Node.js 20+
+- npm 10+
 
-Get your portfolio running locally.
+### Installation
 
 ```bash
 git clone https://github.com/rab781/Portofolio-web.git
 cd Portofolio-web
-pnpm install
-pnpm dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to see your site.
+### Environment Variables
 
-## Installation
-
-**Prerequisites**:
-- Node.js 18.17+
-- pnpm 8+
-
-1. Clone the repository and navigate into the directory:
+Copy `.env.example` to `.env.local` and fill in your credentials:
 
 ```bash
-git clone https://github.com/rab781/Portofolio-web.git
-cd portfolio-website
+cp .env.example .env.local
 ```
 
-2. Install dependencies:
+| Variable | Description |
+| --- | --- |
+| `RESEND_API_KEY` | API key from [Resend](https://resend.com/api-keys) for contact form delivery |
+| `RESEND_FROM_EMAIL` | Sender identity verified in Resend (e.g. `Portfolio Contact <onboarding@resend.dev>`) |
+| `CONTACT_TO_EMAIL` | Destination email address receiving contact submissions |
+| `NEXT_PUBLIC_SITE_URL` | Canonical production URL for SEO, sitemap, and OpenGraph tags (read at build time) |
+
+### Scripts
 
 ```bash
-pnpm install
+npm run dev        # Start local development server
+npm run lint       # Run ESLint
+npm run typecheck  # Run TypeScript compiler check
+npm test           # Run Jest unit tests
+npm run build      # Create production build
 ```
 
-3. Start the development server:
+## Deployment
+
+The site builds into a standalone Next.js server inside a Docker image and runs behind a Cloudflare Tunnel on a self-hosted machine.
 
 ```bash
-pnpm dev
+cp .env.example .env   # then fill it in
+docker compose build
+docker compose up -d
 ```
 
-## Usage
+`NEXT_PUBLIC_SITE_URL` is read at build time and the Resend variables at run time. Steps, checks, rollback and troubleshooting are in [`docs/DEPLOY.md`](docs/DEPLOY.md), which also holds the contents of `docker-compose.yml` because that file is not tracked in git.
 
-### Personal Information
+## Project Structure
 
-You update your personal details by modifying the components in the `src/components/` directory.
-
-- **Hero Section** (`src/components/HeroClient.tsx`): Change your name, titles, social links, and the animated text array.
-- **About Section** (`src/components/About.tsx`): Update your personal description, background, and avatar image.
-- **Skills Section**:
-  - Content: Edit your skill categories and items in `src/data/skills.ts` (see the `skillCategories` export).
-  - Layout/Animation: Customize how skills are displayed and animated in `src/components/Skills.tsx`.
-
-### Adding Projects
-
-You showcase your work by updating the projects list in `src/components/Projects.tsx`.
-
-```tsx
-// src/components/Projects.tsx
-export const projects = [
-  {
-    title: 'My Awesome Project',
-    description: 'A brief description of the project and the problem it solves.',
-    technologies: ['React', 'Node.js', 'Tailwind CSS'],
-    link: 'https://github.com/yourusername/project',
-  },
-];
-```
-
-### Configuration
-
-You customize the visual appearance of your portfolio through standard configuration files.
-
-| File | Purpose |
-|------|---------|
-| `tailwind.config.ts` | Adjust color schemes, themes, and design tokens |
-| `src/app/globals.css` | Add global CSS variables and base styles |
-| `src/app/layout.tsx` | Configure SEO metadata and change fonts |
-
-### Advanced Usage: Contact Form
-
-The contact form in `src/components/Contact.tsx` logs submissions to the console by default. You make it functional by integrating a backend or email service.
-
-1. Create an API route in Next.js (`src/app/api/contact/route.ts`).
-2. Update the form submission handler to `POST` data to your new endpoint.
-3. Use a service like Resend or SendGrid to deliver the email.
-
-## Contributing
-
-Contributions, issues, and feature requests are welcome. Feel free to check the issues page.
+- `src/app/` — App Router pages, SEO (`sitemap.ts`, `robots.ts`), and `/api/contact` route handler
+- `src/components/` — Modular UI sections (`HeroClient`, `About`, `Experience`, `Education`, `Certificates`, `Skills`, `Projects`, `Contact`)
+- `src/data/` — Structured project case studies (`projects.ts`) and skills (`skills.ts`)
+- `public/projects/optimized/` — Optimized WebP project visuals
+- `docs/` — Audit notes, design references, project selection criteria, development roadmap, and deployment guide
