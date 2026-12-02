@@ -1,27 +1,41 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import SkipLink from "@/components/SkipLink";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({
+// Self-hosted, so building and running the site never contacts Google Fonts (see
+// src/app/fonts/README.md). Each file is the variable "latin" subset exactly as Google serves it.
+// Google declares one @font-face per weight, all pointing at the same file; this does the same, so
+// the browser picks the same weight for every text style as before.
+const bricolage = localFont({
   variable: "--font-heading",
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
   display: "swap",
+  src: [
+    { path: "./fonts/bricolage-grotesque-latin-wght.woff2", weight: "600" },
+    { path: "./fonts/bricolage-grotesque-latin-wght.woff2", weight: "700" },
+    { path: "./fonts/bricolage-grotesque-latin-wght.woff2", weight: "800" },
+  ],
 });
 
-const inter = Inter({
+const inter = localFont({
   variable: "--font-body",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   display: "swap",
+  src: [
+    { path: "./fonts/inter-latin-wght.woff2", weight: "400" },
+    { path: "./fonts/inter-latin-wght.woff2", weight: "500" },
+    { path: "./fonts/inter-latin-wght.woff2", weight: "600" },
+    { path: "./fonts/inter-latin-wght.woff2", weight: "700" },
+  ],
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const jetbrainsMono = localFont({
   variable: "--font-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
   display: "swap",
+  src: [
+    { path: "./fonts/jetbrains-mono-latin-wght.woff2", weight: "400" },
+    { path: "./fonts/jetbrains-mono-latin-wght.woff2", weight: "500" },
+    { path: "./fonts/jetbrains-mono-latin-wght.woff2", weight: "700" },
+  ],
 });
 
 const siteUrl =
