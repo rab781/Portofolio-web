@@ -37,7 +37,7 @@ cp .env.example .env.local
 | `RESEND_API_KEY` | API key from [Resend](https://resend.com/api-keys) for contact form delivery |
 | `RESEND_FROM_EMAIL` | Sender identity verified in Resend (e.g. `Portfolio Contact <onboarding@resend.dev>`) |
 | `CONTACT_TO_EMAIL` | Destination email address receiving contact submissions |
-| `NEXT_PUBLIC_SITE_URL` | Canonical production URL for SEO, sitemap, and OpenGraph tags |
+| `NEXT_PUBLIC_SITE_URL` | Canonical production URL for SEO, sitemap, and OpenGraph tags (read at build time) |
 
 ### Scripts
 
@@ -49,10 +49,22 @@ npm test           # Run Jest unit tests
 npm run build      # Create production build
 ```
 
+## Deployment
+
+The site builds into a standalone Next.js server inside a Docker image and runs behind a Cloudflare Tunnel on a self-hosted machine.
+
+```bash
+cp .env.example .env   # then fill it in
+docker compose build
+docker compose up -d
+```
+
+`NEXT_PUBLIC_SITE_URL` is read at build time and the Resend variables at run time. Steps, checks, rollback and troubleshooting are in [`docs/DEPLOY.md`](docs/DEPLOY.md), which also holds the contents of `docker-compose.yml` because that file is not tracked in git.
+
 ## Project Structure
 
 - `src/app/` — App Router pages, SEO (`sitemap.ts`, `robots.ts`), and `/api/contact` route handler
 - `src/components/` — Modular UI sections (`HeroClient`, `About`, `Experience`, `Education`, `Certificates`, `Skills`, `Projects`, `Contact`)
 - `src/data/` — Structured project case studies (`projects.ts`) and skills (`skills.ts`)
 - `public/projects/optimized/` — Optimized WebP project visuals
-- `docs/` — Audit notes, design references, project selection criteria, and development roadmap
+- `docs/` — Audit notes, design references, project selection criteria, development roadmap, and deployment guide

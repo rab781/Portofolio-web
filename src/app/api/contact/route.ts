@@ -16,6 +16,12 @@ function escapeHtml(value: string): string {
 }
 
 function getClientIp(request: Request): string {
+  // Behind a Cloudflare Tunnel the edge sets this header and overwrites whatever the
+  // visitor sent. The first x-forwarded-for entry is not safe: the visitor writes it.
+  const cloudflare = request.headers.get('cf-connecting-ip');
+  if (cloudflare) {
+    return cloudflare.trim();
+  }
   const forwarded = request.headers.get('x-forwarded-for');
   if (forwarded) {
     return forwarded.split(',')[0].trim();

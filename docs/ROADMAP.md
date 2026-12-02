@@ -188,7 +188,8 @@ Ini unik untuk Anda, ringan (CSS/SVG, tanpa WebGL), dan langsung mengkomunikasik
 - [x] Form kontak mengirim email sungguhan via Resend REST API + validasi server + proteksi spam (honeypot + rate-limit per IP). API key lewat environment variable (`RESEND_API_KEY`).
 - [x] Tombol email langsung + copy; nomor telepon mentah sudah dihapus dari halaman kontak.
 - [ ] Uji lintas browser (Chrome, Safari iOS, Firefox, Samsung Internet) dan perangkat nyata.
-- [ ] Deploy ke server sendiri (Docker): teruskan `RESEND_API_KEY` ke container (`docker-compose.yml` belum melakukannya), kecualikan `.env*` di `.dockerignore`, set `NEXT_PUBLIC_SITE_URL` saat build, lalu verifikasi OG preview di WhatsApp/LinkedIn.
+- [x] Siapkan deploy Docker ke server sendiri: `NEXT_PUBLIC_SITE_URL` saat build, `.env` ke container, `.env*` di luar image, pengguna non-root, healthcheck, dan batas form kontak lewat `CF-Connecting-IP` (lihat `docs/DEPLOY.md`). Image belum di-build dengan konfigurasi ini karena Docker Desktop tidak menyala.
+- [ ] Jalankan deploy di server (isi `.env`, build, verifikasi), lalu cek OG preview di WhatsApp/LinkedIn.
 
 ### Fase 7 — Perawatan Berkelanjutan (opsional)
 - [ ] Section "Notes/Blog" singkat (tulisan teknis tentang proyek, SEO jangka panjang).
@@ -224,6 +225,6 @@ Ini unik untuk Anda, ringan (CSS/SVG, tanpa WebGL), dan langsung mengkomunikasik
 
 ## 7. Langkah Berikutnya
 
-1. Deploy ke server sendiri dan pasang `RESEND_API_KEY` (lihat Fase 6).
+1. Jalankan deploy ke server sendiri mengikuti `docs/DEPLOY.md` (isi `.env` dengan domain dan `RESEND_API_KEY`).
 2. Rapikan PDF CV dan ganti cover proyek konseptual dengan screenshot asli setelah proyek di-deploy.
 3. Opsional: lanjut ke Fase 4/5 (toggle ID/EN, audit Lighthouse di browser nyata, Hugging Face Space untuk Deteksi-Daun-kopi).

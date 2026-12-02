@@ -109,4 +109,33 @@ describe('POST /api/contact', () => {
       })
     );
   });
+
+  it('rate limits by cf-connecting-ip even when x-forwarded-for keeps changing', async () => {
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const send = (forwardedFor: string) =>
+      POST(
+        new Request('http://localhost/api/contact', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'cf-connecting-ip': '203.0.113.9',
+            'x-forwarded-for': forwardedFor,
+          },
+          body: JSON.stringify({
+            name: 'Bot',
+            email: 'bot@spam.test',
+            subject: 'Hi',
+            message: 'Hello',
+          }),
+        })
+      );
+
+    for (let i = 0; i < 5; i += 1) {
+      await send(`198.51.100.${i}`);
+    }
+    const res = await send('198.51.100.99');
+
+    expect(res.status).toBe(429);
+    warnSpy.mockRestore();
+  });
 });
