@@ -38,8 +38,7 @@ const jetbrainsMono = localFont({
   ],
 });
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://mohammad-raihan-rabbani.vercel.app";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://rab.my.id";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
