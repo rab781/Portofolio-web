@@ -53,6 +53,10 @@
   --color-sky: #5BC0EB;
   --color-lilac: #C9B6F2;
   --color-rust: #A83E17;
+
+  /* Motion curves: pop overshoots a little (buttons, chips, menus); glide eases out slowly (reveals, zoom) */
+  --ease-pop: cubic-bezier(0.17, 0.67, 0.3, 1.33);
+  --ease-glide: cubic-bezier(0.5, 0, 0, 1);
 }
 
 @theme inline {
@@ -126,13 +130,16 @@ h1, h2, h3, h4, h5, h6 {
     @apply mt-5 max-w-2xl text-lg leading-relaxed sm:text-xl;
   }
 
-  /* Pill button with a round icon chip on the right */
+  /* Pill button with a round icon chip on the right. The lift, press and chip tilt live in the
+     page motion block below, so they stay off for visitors who prefer reduced motion. */
   .btn {
-    @apply inline-flex items-center gap-3 rounded-2xl py-2 pl-5 pr-2 font-semibold transition-colors outline-ink focus-visible:outline-4 focus-visible:outline-offset-2;
+    @apply inline-flex items-center gap-3 rounded-2xl py-2 pl-5 pr-2 font-semibold outline-ink focus-visible:outline-4 focus-visible:outline-offset-2;
+    transition: background-color 0.2s ease, transform 0.4s var(--ease-pop);
   }
 
   .btn-icon {
     @apply grid h-9 w-9 shrink-0 place-items-center rounded-full;
+    transition: transform 0.4s var(--ease-pop);
   }
 
   .hero-title {
@@ -215,6 +222,116 @@ h1, h2, h3, h4, h5, h6 {
 @keyframes wave { 0%, 55%, 100% { transform: rotate(0deg); } 65%, 85% { transform: rotate(11deg); } 75%, 95% { transform: rotate(-5deg); } }
 @keyframes type { to { transform: translateY(-6px); } }
 @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+
+/* Page motion beyond the hero. Same rules as the hero: transform and opacity only, and only for
+   visitors who have not asked for less motion.
+   - Buttons and chips lift, press and tilt with a small overshoot (--ease-pop).
+   - Scroll reveals are CSS scroll-driven animation: content rises into place as it enters the
+     screen. A browser without support, or reduced motion, simply shows the content, so nothing
+     can stay hidden. --i staggers items that sit side by side; --reveal-y sets the distance.
+   - Hover effects stay off touch screens (hover: hover). */
+
+/* Text link whose underline draws in from the left (--link-weight sets the thickness,
+   --link-lift raises it off the bottom edge, for big headings with tight line height) */
+.link-draw {
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - var(--link-lift, 0em)) / 0 var(--link-weight, 0.1em) no-repeat;
+  transition: background-size 0.45s var(--ease-glide);
+}
+.link-draw:focus-visible {
+  background-size: 100% var(--link-weight, 0.1em);
+}
+@media (hover: hover) {
+  .link-draw:hover {
+    background-size: 100% var(--link-weight, 0.1em);
+  }
+}
+
+/* Navigation links: colours fade, the pop is in the motion rules below */
+.nav-link {
+  transition: color 0.2s ease, background-color 0.2s ease, transform 0.4s var(--ease-pop);
+}
+
+/* Thin scroll-progress line along the bottom edge of the floating navigation */
+.nav-progress {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 0.1875rem;
+  background: var(--color-tangerine);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn:focus-visible .btn-icon { transform: rotate(-10deg) scale(1.12); }
+
+  .nav-link[aria-current="true"] { animation: link-pop 0.5s var(--ease-pop); }
+  .menu-panel { animation: menu-in 0.35s var(--ease-glide) backwards; transform-origin: top; }
+  .menu-link {
+    animation: menu-link-in 0.5s var(--ease-pop) backwards;
+    animation-delay: calc(0.05s + var(--i, 0) * 0.04s);
+  }
+
+  /* Status messages and confirmations pop in instead of appearing */
+  .anim-pop-in { animation: pop-in 0.5s var(--ease-pop) backwards; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .btn:not(:disabled):hover { transform: translateY(-0.125rem); }
+  .btn:not(:disabled):hover .btn-icon { transform: rotate(-10deg) scale(1.12); }
+  .nav-link:hover { transform: scale(1.05); }
+}
+
+/* Last, so the press wins over the hover lift while the button is held down */
+@media (prefers-reduced-motion: no-preference) {
+  .btn:not(:disabled):active {
+    transform: scale(0.97);
+    transition-duration: 0.2s, 0.12s;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal,
+    .section-lead {
+      animation: reveal-up cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation-timeline: view();
+      /* A set length of scroll (not a share of the element's height), so a short line takes as long
+         to arrive as a tall card, and --i shifts each sibling by the same distance */
+      animation-range: entry calc(var(--i, 0) * 2rem) entry calc(10rem + var(--i, 0) * 2rem);
+    }
+    .section-lead { --reveal-y: 1.25rem; }
+
+    /* Titles rise with a slight tilt, like the hero lines, and are settled once fully on screen */
+    .section-title,
+    .reveal-title {
+      animation: reveal-title cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(100%, 10rem);
+      transform-origin: 0 100%;
+    }
+
+    /* Drawn-on line (the wave under "Let's connect") */
+    .wipe-in {
+      animation: wipe-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 12rem;
+    }
+
+    .nav-progress {
+      animation: nav-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@keyframes reveal-up { from { opacity: 0; transform: translateY(var(--reveal-y, 2.5rem)); } }
+@keyframes reveal-title { from { opacity: 0; transform: translateY(0.4em) rotate(1.5deg); } }
+@keyframes wipe-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes nav-progress { to { transform: scaleX(1); } }
+@keyframes link-pop { from { transform: scale(0.9); } }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-0.5rem) scaleY(0.96); } }
+@keyframes menu-link-in { from { opacity: 0; transform: translateY(0.75rem); } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(0.75rem) scale(0.9); } }
 
 @media (prefers-reduced-motion: reduce) {
   html {

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { FileDown } from "lucide-react";
 import MagneticPortrait from "@/components/MagneticPortrait";
 import { projects } from "@/data/projects";
@@ -16,7 +17,7 @@ export default function About() {
           Turning computer vision and data research into working systems.
         </h2>
 
-        <div className="mt-8 max-w-2xl space-y-5 text-lg leading-relaxed sm:text-xl">
+        <div className="reveal mt-8 max-w-2xl space-y-5 text-lg leading-relaxed sm:text-xl">
           <p>
             I am <strong className="font-bold">Mohammad Raihan Rabbani</strong>, a 7th-semester Information Systems undergraduate at{" "}
             <strong className="font-bold">Universitas Jember</strong> focusing on Artificial Intelligence, Computer Vision, and Data Engineering.
@@ -27,8 +28,8 @@ export default function About() {
         </div>
 
         <ul className="mt-12 flex flex-wrap gap-x-14 gap-y-8">
-          {stats.map((stat) => (
-            <li key={stat.label}>
+          {stats.map((stat, index) => (
+            <li key={stat.label} className="reveal" style={{ "--i": index } as CSSProperties}>
               <span className="block font-display text-6xl font-extrabold leading-none tracking-tight sm:text-7xl">
                 {stat.value}
               </span>
@@ -37,22 +38,24 @@ export default function About() {
           ))}
         </ul>
 
-        <a
-          href="/CV - Mohammad Raihan Rabbani.pdf"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Download CV (PDF), opens in a new tab"
-          className="btn mt-12 bg-ink text-paper hover:bg-black"
-        >
-          <span>Download CV (PDF)</span>
-          <span className="btn-icon bg-sun text-ink">
-            <FileDown className="h-5 w-5" aria-hidden="true" />
-          </span>
-        </a>
+        <div className="reveal mt-12">
+          <a
+            href="/CV - Mohammad Raihan Rabbani.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Download CV (PDF), opens in a new tab"
+            className="btn bg-ink text-paper hover:bg-black"
+          >
+            <span>Download CV (PDF)</span>
+            <span className="btn-icon bg-sun text-ink">
+              <FileDown className="h-5 w-5" aria-hidden="true" />
+            </span>
+          </a>
+        </div>
       </div>
 
       {/* Portrait slot: ready to be replaced with a professional photo */}
-      <div className="mx-auto w-full max-w-sm lg:col-span-4">
+      <div className="reveal mx-auto w-full max-w-sm [--i:2] lg:col-span-4">
         <MagneticPortrait />
       </div>
     </section>

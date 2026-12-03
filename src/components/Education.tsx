@@ -36,7 +36,7 @@ function Education() {
       <h2 className="section-title">Education and achievements</h2>
 
       <div className="mt-14 grid gap-12 lg:grid-cols-12 lg:gap-16">
-        <div className="lg:col-span-7">
+        <div className="reveal lg:col-span-7">
           <h3 className="text-3xl font-extrabold leading-[1.05] tracking-tight sm:text-4xl">
             {education.degree}
           </h3>
@@ -69,7 +69,7 @@ function Education() {
           </ul>
         </div>
 
-        <div className="space-y-6 lg:col-span-5">
+        <div className="reveal space-y-6 [--i:2] lg:col-span-5">
           {achievements.map((item) => (
             <article key={item.title} className="rounded-[2rem] bg-sun p-7 sm:p-10">
               <div className="flex items-center justify-between gap-4">

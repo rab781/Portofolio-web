@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 // Current roles get large cards; finished roles read as a compact list below.
 const currentRoles = [
   {
@@ -35,8 +37,12 @@ export default function Experience() {
       <h2 className="section-title">Experience and leadership</h2>
 
       <ul className="mt-14 grid gap-6 lg:grid-cols-2">
-        {currentRoles.map((item) => (
-          <li key={item.role} className="rounded-[2rem] bg-paper p-7 sm:p-10">
+        {currentRoles.map((item, index) => (
+          <li
+            key={item.role}
+            className="reveal rounded-[2rem] bg-paper p-7 sm:p-10"
+            style={{ "--i": index } as CSSProperties}
+          >
             <p className="font-semibold">{item.period}</p>
             <h3 className="mt-4 text-3xl font-extrabold leading-[1.05] tracking-tight sm:text-4xl">
               {item.role}
@@ -49,7 +55,7 @@ export default function Experience() {
 
       <ul className="mt-6 divide-y-2 divide-ink/20">
         {earlierRoles.map((item) => (
-          <li key={item.role} className="grid gap-3 py-8 md:grid-cols-12 md:gap-8">
+          <li key={item.role} className="reveal grid gap-3 py-8 md:grid-cols-12 md:gap-8">
             <p className="font-semibold md:col-span-3">{item.period}</p>
             <div className="md:col-span-4">
               <h3 className="text-2xl font-extrabold leading-tight tracking-tight">{item.role}</h3>
