@@ -128,15 +128,15 @@ function Contact() {
       <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
         {/* Contact Info */}
         <div className="min-w-0 lg:col-span-6">
-          <h2 className="text-[length:clamp(4rem,1.5rem+8vw,8.5rem)] font-extrabold leading-[0.88] tracking-[-0.035em]">
+          <h2 className="reveal-title text-[length:clamp(4rem,1.5rem+8vw,8.5rem)] font-extrabold leading-[0.88] tracking-[-0.035em]">
             <span className="block">Let&apos;s</span>{" "}
             <span className="block">connect</span>
           </h2>
-          {/* Wave that echoes the ground line under the hero */}
+          {/* Wave that echoes the ground line under the hero; it draws in from the left on scroll */}
           <svg
             viewBox="0 0 320 24"
             preserveAspectRatio="none"
-            className="mt-3 h-5 w-[15rem] sm:h-6 sm:w-[24rem]"
+            className="wipe-in mt-3 h-5 w-[15rem] sm:h-6 sm:w-[24rem]"
             aria-hidden="true"
             focusable="false"
           >
@@ -146,7 +146,7 @@ function Contact() {
             Open for AI Engineer internship opportunities, Computer Vision collaborations, or data engineering projects.
           </p>
 
-          <dl className="mt-12 space-y-8">
+          <dl className="reveal mt-12 space-y-8">
             <div>
               <dt className="font-semibold">Email</dt>
               <dd className="mt-1 flex items-center gap-3">
@@ -158,10 +158,10 @@ function Contact() {
                   type="button"
                   onClick={handleCopy}
                   aria-label="Copy email address"
-                  className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-paper transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink"
+                  className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-paper transition-[background-color,scale] duration-300 ease-pop hover:scale-110 hover:bg-white active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink"
                   title="Copy to clipboard"
                 >
-                  {copied ? <Check className="h-5 w-5" aria-hidden="true" /> : <Copy className="h-5 w-5" aria-hidden="true" />}
+                  {copied ? <Check className="anim-pop-in h-5 w-5" aria-hidden="true" /> : <Copy className="h-5 w-5" aria-hidden="true" />}
                 </button>
                 <span className="sr-only" aria-live="polite">
                   {copied ? "Email copied to clipboard" : ""}
@@ -179,7 +179,7 @@ function Contact() {
         </div>
 
         {/* Form */}
-        <div className="min-w-0 self-start rounded-[2rem] bg-paper p-6 sm:p-10 lg:col-span-6">
+        <div className="reveal min-w-0 self-start rounded-[2rem] bg-paper p-6 [--i:1] sm:p-10 lg:col-span-6">
           <form ref={formRef} onSubmit={handleSubmit} onKeyDown={handleKeyDown} className="space-y-6">
             {/* Honeypot field for spam protection */}
             <div className="sr-only" aria-hidden="true">
@@ -280,7 +280,7 @@ function Contact() {
               <div
                 role="status"
                 aria-live="polite"
-                className="mt-4 flex items-center rounded-xl bg-leaf p-4 font-semibold"
+                className="anim-pop-in mt-4 flex items-center rounded-xl bg-leaf p-4 font-semibold"
               >
                 <CheckCircle className="mr-2 h-5 w-5 shrink-0" aria-hidden="true" />
                 <span>Message sent successfully! I&apos;ll get back to you soon.</span>
@@ -291,7 +291,7 @@ function Contact() {
               <div
                 role="alert"
                 aria-live="assertive"
-                className="mt-4 flex items-start rounded-xl border-2 border-rust bg-white p-4"
+                className="anim-pop-in mt-4 flex items-start rounded-xl border-2 border-rust bg-white p-4"
               >
                 <AlertCircle className="mr-3 mt-0.5 h-5 w-5 shrink-0 text-rust" aria-hidden="true" />
                 <div className="flex min-w-0 flex-col">

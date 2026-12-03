@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, memo } from "react";
+import { useState, useEffect, useRef, memo, type CSSProperties } from "react";
 import { FileDown, Menu, X } from "lucide-react";
 
 const navLinks = [
@@ -73,7 +73,7 @@ function Navigation() {
     <div className="fixed top-4 md:top-5 left-0 right-0 z-50 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto flex items-start gap-3">
       <nav
-        className={`flex-1 min-w-0 transition-all duration-300 rounded-2xl bg-white text-ink ${
+        className={`relative flex-1 min-w-0 overflow-hidden transition-all duration-300 rounded-2xl bg-white text-ink ${
           scrolled ? "py-3 shadow-lg" : "py-4"
         }`}
       >
@@ -86,7 +86,7 @@ function Navigation() {
               className="flex items-center space-x-2 group z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 rounded-lg"
             >
               <span className="text-xl sm:text-2xl font-bold tracking-tight text-ink transition-colors">
-                RAB<span className="text-tangerine">.</span>
+                RAB<span className="inline-block text-tangerine transition-transform duration-500 ease-pop group-hover:-translate-y-1 group-hover:scale-125">.</span>
               </span>
             </a>
 
@@ -99,7 +99,7 @@ function Navigation() {
                     key={link.href}
                     href={link.href}
                     aria-current={isActive ? "true" : undefined}
-                    className={`px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${
+                    className={`nav-link px-3.5 py-2 rounded-xl text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${
                       isActive
                         ? "bg-ink text-white"
                         : "text-gray-600 hover:text-ink hover:bg-gray-100/70"
@@ -134,16 +134,17 @@ function Navigation() {
 
         {/* Mobile Navigation */}
         {isOpen && (
-          <div id="mobile-menu" className="lg:hidden border-t border-gray-100 mt-2">
+          <div id="mobile-menu" className="menu-panel lg:hidden border-t border-gray-100 mt-2">
             <div className="px-6 py-4 space-y-1.5">
-              {navLinks.map((link) => {
+              {navLinks.map((link, index) => {
                 const isActive = activeSection === link.href.substring(1);
                 return (
                   <a
                     key={link.href}
                     href={link.href}
                     aria-current={isActive ? "true" : undefined}
-                    className={`block px-4 py-3 rounded-xl text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${
+                    style={{ "--i": index } as CSSProperties}
+                    className={`menu-link block px-4 py-3 rounded-xl text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${
                       isActive
                         ? "bg-ink text-white"
                         : "text-gray-700 hover:text-ink hover:bg-gray-50"
@@ -157,19 +158,22 @@ function Navigation() {
             </div>
           </div>
         )}
+
+        {/* Scroll progress: grows along the bottom edge as the page is read */}
+        <span className="nav-progress" aria-hidden="true" />
       </nav>
 
         <a
           href="/CV - Mohammad Raihan Rabbani.pdf"
           target="_blank"
           rel="noopener noreferrer"
-          className={`hidden xl:flex items-center gap-3 rounded-2xl bg-white pl-5 pr-3 text-sm font-semibold text-ink transition-all duration-300 hover:bg-paper focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink ${
+          className={`group hidden xl:flex items-center gap-3 rounded-2xl bg-white pl-5 pr-3 text-sm font-semibold text-ink transition-all duration-300 hover:bg-paper focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink ${
             scrolled ? "py-3.5 shadow-lg" : "py-[1.125rem]"
           }`}
         >
           Resume
-          <span className="grid place-items-center w-8 h-8 rounded-full bg-sun">
-            <FileDown className="w-4 h-4" aria-hidden="true" />
+          <span className="grid place-items-center w-8 h-8 rounded-full bg-sun transition-transform duration-500 ease-pop group-hover:-rotate-12 group-hover:scale-110 group-focus-visible:-rotate-12 group-focus-visible:scale-110">
+            <FileDown className="w-4 h-4 transition-transform duration-500 ease-pop group-hover:translate-y-0.5" aria-hidden="true" />
           </span>
         </a>
       </div>

@@ -47,7 +47,7 @@ export default function Certificates() {
         {certificates.length} courses completed at Dicoding Indonesia. Drag or scroll sideways to see them all.
       </p>
 
-      <div className="mt-10">
+      <div className="reveal mt-10">
         <CertificateCarousel items={certificates} />
       </div>
     </section>

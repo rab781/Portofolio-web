@@ -115,7 +115,7 @@ export default function CertificateCarousel({ items }: CertificateCarouselProps)
                         aria-roledescription="slide"
                         aria-label={`Certificate ${index + 1} of ${items.length}`}
                     >
-                        <div className="relative w-[17rem] sm:w-[20rem] md:w-[25rem] aspect-[4/3] rounded-3xl overflow-hidden bg-white">
+                        <div className="relative w-[17rem] sm:w-[20rem] md:w-[25rem] aspect-[4/3] rounded-3xl overflow-hidden bg-white transition-transform duration-500 ease-pop hover:-translate-y-1.5 hover:-rotate-1">
                             <Image
                                 src={item.image}
                                 alt={item.text}

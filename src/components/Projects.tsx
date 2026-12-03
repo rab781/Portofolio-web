@@ -22,7 +22,7 @@ function Projects() {
         {projects.map((project, index) => (
           <li
             key={project.id}
-            className={`grid gap-8 rounded-[2.5rem] p-5 sm:p-8 lg:grid-cols-2 lg:items-center lg:gap-12 ${panelColors[index % panelColors.length]}`}
+            className={`reveal grid gap-8 rounded-[2.5rem] p-5 sm:p-8 lg:grid-cols-2 lg:items-center lg:gap-12 ${panelColors[index % panelColors.length]}`}
           >
             {/* Cover: a second, decorative link to the case study */}
             <Link
@@ -38,7 +38,7 @@ function Projects() {
                     alt={project.title}
                     fill
                     sizes="(max-width: 767px) 100vw, 50vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                    className="object-cover transition-transform duration-700 ease-glide group-hover:scale-[1.06]"
                   />
                   {project.isConceptualImage && (
                     <span className="absolute right-3 top-3 z-10 rounded-full bg-ink/85 px-3 py-1 text-xs font-medium text-paper">
@@ -51,6 +51,14 @@ function Projects() {
                   {project.highlight?.value ?? project.title}
                 </span>
               )}
+
+              {/* Arrow bubble pops in over the cover on hover; the button below is the real link */}
+              <span
+                aria-hidden="true"
+                className="absolute bottom-4 right-4 z-10 grid h-14 w-14 scale-50 place-items-center rounded-full bg-paper text-ink opacity-0 transition-[scale,opacity] duration-500 ease-pop group-hover:scale-100 group-hover:opacity-100"
+              >
+                <ArrowUpRight className="h-6 w-6" />
+              </span>
             </Link>
 
             <div className="min-w-0 px-2 pb-3 lg:px-4 lg:pb-0">
@@ -91,7 +99,7 @@ function Projects() {
                     href={project.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="grid h-[3.25rem] w-[3.25rem] place-items-center rounded-2xl bg-paper text-ink transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink"
+                    className="grid h-[3.25rem] w-[3.25rem] place-items-center rounded-2xl bg-paper text-ink transition-[background-color,rotate,scale] duration-300 ease-pop hover:-rotate-6 hover:scale-110 hover:bg-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink"
                     aria-label={`View source code for ${project.title} on GitHub`}
                     title={`View source code for ${project.title} on GitHub`}
                   >

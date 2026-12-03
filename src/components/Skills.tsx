@@ -16,7 +16,7 @@ function Skills() {
         {skillCategories.map((category, index) => (
           <div
             key={category.title}
-            className="grid gap-5 border-t-2 border-paper/15 py-10 lg:grid-cols-12 lg:gap-8"
+            className="reveal grid gap-5 border-t-2 border-paper/15 py-10 lg:grid-cols-12 lg:gap-8"
           >
             <h3 className={`text-2xl font-extrabold tracking-tight lg:col-span-4 ${accents[index % accents.length]}`}>
               {category.title}

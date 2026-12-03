@@ -27,7 +27,7 @@ export default function ScrollToTop() {
     <button
       type="button"
       onClick={scrollToTop}
-      className={`fixed bottom-8 right-8 z-40 p-3 bg-white text-ink rounded-full shadow-lg hover:bg-sun focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink flex items-center justify-center transition-[opacity,transform,visibility,background-color] duration-200 ${
+      className={`group fixed bottom-8 right-8 z-40 p-3 bg-white text-ink rounded-full shadow-lg hover:bg-sun focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink flex items-center justify-center transition-[opacity,scale,visibility,background-color] duration-300 ease-pop ${
         visible ? 'visible opacity-100 scale-100' : 'invisible opacity-0 scale-75'
       }`}
       aria-label="Scroll to top"
@@ -35,7 +35,7 @@ export default function ScrollToTop() {
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
     >
-      <ArrowUp className="w-6 h-6" aria-hidden="true" />
+      <ArrowUp className="w-6 h-6 transition-transform duration-300 ease-pop group-hover:-translate-y-0.5" aria-hidden="true" />
     </button>
   );
 }

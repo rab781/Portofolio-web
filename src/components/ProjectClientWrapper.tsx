@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, Check, ExternalLink, Github } from "lucide-react";
@@ -24,7 +25,7 @@ export default function ProjectClientWrapper({ project }: { project: Project }) 
         <div className="section-inner">
           <Link
             href="/#projects"
-            className="group -mx-1 inline-flex items-center gap-1.5 rounded-sm px-1 font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+            className="link-draw group -mx-1 inline-flex items-center gap-1.5 rounded-sm px-1 pb-0.5 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
           >
             <ArrowLeft
               className="h-4 w-4 transition-transform group-hover:-translate-x-0.5"
@@ -129,14 +130,14 @@ export default function ProjectClientWrapper({ project }: { project: Project }) 
       <section className="section-shell section-overlap bg-paper">
         <div className="section-inner">
           <h2 className="section-title">The challenge</h2>
-          <p className="mt-14 max-w-3xl text-lg leading-relaxed sm:text-xl">{project.problem}</p>
+          <p className="reveal mt-14 max-w-3xl text-lg leading-relaxed sm:text-xl">{project.problem}</p>
 
           <h2 className="section-title mt-24">Approach and methodology</h2>
-          <p className="mt-14 max-w-3xl text-lg leading-relaxed sm:text-xl">{project.dataOverview}</p>
+          <p className="reveal mt-14 max-w-3xl text-lg leading-relaxed sm:text-xl">{project.dataOverview}</p>
 
           <ol className="mt-10 max-w-3xl divide-y-2 divide-ink/20">
             {project.methodology.map((step, idx) => (
-              <li key={idx} className="flex items-start gap-5 py-6">
+              <li key={idx} className="reveal flex items-start gap-5 py-6">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink font-bold text-paper">
                   {idx + 1}
                 </span>
@@ -153,7 +154,11 @@ export default function ProjectClientWrapper({ project }: { project: Project }) 
           <h2 className="section-title">Key outcomes</h2>
           <ul className="mt-14 grid gap-6 sm:grid-cols-2">
             {project.results.map((result, idx) => (
-              <li key={idx} className={`rounded-[2rem] p-7 text-ink sm:p-10 ${color}`}>
+              <li
+                key={idx}
+                className={`reveal rounded-[2rem] p-7 text-ink sm:p-10 ${color}`}
+                style={{ "--i": idx % 2 } as CSSProperties}
+              >
                 <span className="grid h-12 w-12 place-items-center rounded-full bg-ink text-paper">
                   <Check className="h-5 w-5" aria-hidden="true" />
                 </span>
@@ -172,7 +177,7 @@ export default function ProjectClientWrapper({ project }: { project: Project }) 
             <h2 className="section-title mt-3">
               <Link
                 href={`/projects/${nextProject.id}`}
-                className="group rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink"
+                className="link-draw group rounded-sm [--link-lift:0.1em] [--link-weight:0.05em] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink"
               >
                 {nextProject.title}
                 <span className="ml-4 inline-grid h-[0.8em] w-[0.8em] place-items-center rounded-full bg-ink align-[-0.05em] text-paper">
