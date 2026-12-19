@@ -183,11 +183,7 @@ h1, h2, h3, h4, h5, h6 {
   .anim-focus { animation: focus-in 1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
   .anim-rise { animation: rise 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards; }
 
-  .hero-alive .anim-breathe { animation: breathe 2.4s ease-in-out 2 alternate; }
-  .hero-alive .anim-nod { animation: nod 2.4s ease-in-out 2 alternate; }
-  .hero-alive .anim-wave { animation: wave 2.4s ease-in-out 2; transform-origin: 262px 180px; }
-  .hero-alive .anim-type { animation: type 0.45s ease-in-out 10 alternate; }
-  .hero-alive .anim-blink { animation: blink 2.2s 2; transform-box: fill-box; transform-origin: center; }
+  .hero-alive .anim-breathe { animation: breathe 2.4s ease-in-out 2 alternate; transform-origin: bottom center; }
 
   .hero-text {
     transform: translateY(calc(var(--hero-p, 0) * 70%));
@@ -203,10 +199,6 @@ h1, h2, h3, h4, h5, h6 {
     transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .hero-lens { transform: scale(calc(1 + var(--hero-p, 0) * 0.35)); }
-  .hero-pupils {
-    transform: translate(calc(var(--hero-look-x, 0) * 6px), calc(var(--hero-look-y, 0) * 4px));
-    transition: transform 0.25s ease-out;
-  }
 
   .portrait-tilt {
     transform: rotateX(calc(var(--tilt-y, 0) * -14deg)) rotateY(calc(var(--tilt-x, 0) * 14deg));
@@ -217,11 +209,7 @@ h1, h2, h3, h4, h5, h6 {
 @keyframes line-in { from { transform: translateY(0.4em) rotate(2deg); } }
 @keyframes focus-in { from { transform: scale(1.25); } }
 @keyframes rise { from { transform: translateY(30%) scale(0.92); } }
-@keyframes breathe { to { transform: translateY(-4px); } }
-@keyframes nod { from { transform: translateY(-1px); } to { transform: translateY(4px); } }
-@keyframes wave { 0%, 55%, 100% { transform: rotate(0deg); } 65%, 85% { transform: rotate(11deg); } 75%, 95% { transform: rotate(-5deg); } }
-@keyframes type { to { transform: translateY(-6px); } }
-@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes breathe { to { transform: scaleY(1.015); } }
 
 /* Page motion beyond the hero. Same rules as the hero: transform and opacity only, and only for
    visitors who have not asked for less motion.

@@ -61,24 +61,20 @@ export default function HeroClient({ children }: HeroClientProps) {
     resizeObserver.observe(hero);
     window.addEventListener("scroll", onScroll, { passive: true });
 
-    // The character looks and leans toward a mouse pointer (-1 to 1 on each axis)
-    let look = { x: 0, y: 0 };
+    // The character leans toward a mouse pointer (-1 to 1 across the window)
+    let lookX = 0;
     let pointerFrame = 0;
     const applyPointer = () => {
       pointerFrame = 0;
-      hero.style.setProperty("--hero-look-x", look.x.toFixed(3));
-      hero.style.setProperty("--hero-look-y", look.y.toFixed(3));
+      hero.style.setProperty("--hero-look-x", lookX.toFixed(3));
     };
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
-      look = {
-        x: (event.clientX / window.innerWidth) * 2 - 1,
-        y: (event.clientY / window.innerHeight) * 2 - 1,
-      };
+      lookX = (event.clientX / window.innerWidth) * 2 - 1;
       if (!pointerFrame) pointerFrame = window.requestAnimationFrame(applyPointer);
     };
     const onPointerLeave = () => {
-      look = { x: 0, y: 0 };
+      lookX = 0;
       if (!pointerFrame) pointerFrame = window.requestAnimationFrame(applyPointer);
     };
     hero.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -129,7 +125,7 @@ export default function HeroClient({ children }: HeroClientProps) {
             </p>
           </div>
 
-          <div className="hero-character relative z-10 mx-auto w-[min(80vw,22rem)] stage:w-[23rem] pt-4 stage:pt-0">
+          <div className="hero-character relative z-10 mx-auto w-[min(64vw,18rem)] stage:w-[16rem] pt-4 stage:pt-0">
             <div className="hero-lean">
               <div className="anim-rise">
                 <HeroScene />
