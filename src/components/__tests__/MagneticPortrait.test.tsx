@@ -1,4 +1,4 @@
-import { render, fireEvent, screen } from '@testing-library/react';
+import { render, fireEvent, createEvent, screen, act } from '@testing-library/react';
 import MagneticPortrait from '../MagneticPortrait';
 
 const mockRect = {
@@ -21,8 +21,8 @@ describe('MagneticPortrait', () => {
     });
 
     it('optimizes getBoundingClientRect calls', () => {
-        const { container } = render(<MagneticPortrait />);
-        const wrapper = container.firstChild as HTMLElement;
+        render(<MagneticPortrait />);
+        const wrapper = screen.getByTestId('portrait-stage');
 
         const spy = jest.spyOn(wrapper, 'getBoundingClientRect').mockReturnValue(mockRect);
 
@@ -49,8 +49,8 @@ describe('MagneticPortrait', () => {
     });
 
     it('hands the pointer position to the tilt as CSS variables and resets them on leave', () => {
-        const { container } = render(<MagneticPortrait />);
-        const wrapper = container.firstChild as HTMLElement;
+        render(<MagneticPortrait />);
+        const wrapper = screen.getByTestId('portrait-stage');
         const tilt = wrapper.firstChild as HTMLElement;
 
         jest.spyOn(wrapper, 'getBoundingClientRect').mockReturnValue(mockRect);
@@ -70,5 +70,138 @@ describe('MagneticPortrait', () => {
         expect(tilt.style.getPropertyValue('--tilt-y')).toBe('0.000');
 
         frameSpy.mockRestore();
+    });
+});
+
+describe('MagneticPortrait photo rotation', () => {
+    let setInView: (visible: boolean) => void;
+
+    const shownPhoto = () => screen.getByRole('img', { name: 'Raihan Rabbani' }).getAttribute('src');
+    const wait = (ms: number) => act(() => { jest.advanceTimersByTime(ms); });
+    const preferReducedMotion = (matches: boolean) => {
+        window.matchMedia = jest.fn().mockReturnValue({
+            matches,
+            addEventListener: jest.fn(),
+            removeEventListener: jest.fn(),
+        });
+    };
+
+    beforeEach(() => {
+        jest.useFakeTimers();
+        preferReducedMotion(false);
+        window.IntersectionObserver = jest.fn((callback) => {
+            setInView = (isIntersecting) =>
+                act(() => callback([{ isIntersecting }], {}));
+            return { observe: jest.fn(), disconnect: jest.fn() };
+        }) as unknown as typeof IntersectionObserver;
+    });
+
+    afterEach(() => {
+        jest.useRealTimers();
+    });
+
+    it('takes turns every four seconds, only while on screen', () => {
+        render(<MagneticPortrait />);
+        wait(10000);
+        expect(shownPhoto()).toContain('laugh');
+
+        setInView(true);
+        wait(3999);
+        expect(shownPhoto()).toContain('laugh');
+        wait(1);
+        expect(shownPhoto()).toContain('relaxed');
+        wait(4000);
+        expect(shownPhoto()).toContain('arms-crossed');
+        wait(4000);
+        expect(shownPhoto()).toContain('laugh');
+
+        setInView(false);
+        wait(10000);
+        expect(shownPhoto()).toContain('laugh');
+    });
+
+    it('changes on a click of the portrait or a dot, and gives the new photo its full time', () => {
+        render(<MagneticPortrait />);
+        setInView(true);
+        wait(3000);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Show another photo' }));
+        expect(shownPhoto()).toContain('relaxed');
+        wait(3999);
+        expect(shownPhoto()).toContain('relaxed');
+
+        const third = screen.getByRole('button', { name: /Show photo 3 of 3/ });
+        fireEvent.click(third);
+        expect(shownPhoto()).toContain('arms-crossed');
+        expect(third).toHaveAttribute('aria-current', 'true');
+    });
+
+    it('does not let a click or tap keep focus, so it cannot stay paused', () => {
+        render(<MagneticPortrait />);
+        for (const button of screen.getAllByRole('button')) {
+            // false means the default action, taking focus, was cancelled
+            expect(fireEvent.mouseDown(button)).toBe(false);
+        }
+    });
+
+    it('waits while a mouse is over it, but not after a tap', () => {
+        render(<MagneticPortrait />);
+        const stage = screen.getByTestId('portrait-stage');
+        setInView(true);
+
+        fireEvent.pointerEnter(stage);
+        wait(10000);
+        expect(shownPhoto()).toContain('laugh');
+        fireEvent.pointerLeave(stage);
+        wait(4000);
+        expect(shownPhoto()).toContain('relaxed');
+
+        const tap = createEvent.pointerOver(stage);
+        Object.defineProperty(tap, 'pointerType', { value: 'touch' });
+        fireEvent(stage, tap);
+        wait(4000);
+        expect(shownPhoto()).toContain('arms-crossed');
+    });
+
+    it('waits while keyboard focus is inside it', () => {
+        render(<MagneticPortrait />);
+        setInView(true);
+        const portrait = screen.getByRole('button', { name: 'Show another photo' });
+
+        act(() => portrait.focus());
+        wait(10000);
+        expect(shownPhoto()).toContain('laugh');
+
+        // Moving on to another control of the portrait is still inside it
+        act(() => screen.getByRole('button', { name: /Show photo 1 of 3/ }).focus());
+        wait(10000);
+        expect(shownPhoto()).toContain('laugh');
+
+        act(() => (document.activeElement as HTMLElement).blur());
+        wait(4000);
+        expect(shownPhoto()).toContain('relaxed');
+    });
+
+    it('can be paused and started again', () => {
+        render(<MagneticPortrait />);
+        setInView(true);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Pause photo rotation' }));
+        wait(10000);
+        expect(shownPhoto()).toContain('laugh');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Play photo rotation' }));
+        wait(4000);
+        expect(shownPhoto()).toContain('relaxed');
+    });
+
+    it('stays still for visitors who prefer reduced motion, and offers no pause button', () => {
+        preferReducedMotion(true);
+        render(<MagneticPortrait />);
+        setInView(true);
+        wait(10000);
+
+        expect(shownPhoto()).toContain('laugh');
+        expect(screen.queryByRole('button', { name: /photo rotation/ })).not.toBeInTheDocument();
     });
 });
