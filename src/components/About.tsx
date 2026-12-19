@@ -54,7 +54,7 @@ export default function About() {
         </div>
       </div>
 
-      {/* Portrait slot: ready to be replaced with a professional photo */}
+      {/* Studio portraits that take turns, each head rising out of a colour circle */}
       <div className="reveal mx-auto w-full max-w-sm [--i:2] lg:col-span-4">
         <MagneticPortrait />
       </div>
