@@ -54,7 +54,9 @@ function Navigation() {
         });
       },
       {
-        rootMargin: "-150px 0px -50% 0px",
+        // A thin band mid-screen, so one section at a time counts. With a tall band, scrolling back
+        // a little and on again left the previous section highlighted.
+        rootMargin: "-49% 0px -50% 0px",
       }
     );
 
