@@ -12,7 +12,8 @@ import Education from "@/components/Education";
 // Each wrapper owns its section colour; the components only lay out content.
 // Sections below the first screen are deferred (section-defer): the browser lays them out
 // when they come near the viewport. --defer-size is a rough height (phone first, then the
-// desktop layout from lg up) that is used only until the real height is known.
+// desktop layout from lg up) that is used only until the real height is known. Projects takes
+// more scrolling when its cards pile up, which they do unless reduced motion is on.
 export default function PageShell() {
   return (
     <HeroClient>
@@ -22,7 +23,7 @@ export default function PageShell() {
           <About />
         </div>
 
-        <div id="experience" className="section-shell section-overlap section-defer [--defer-size:130rem] lg:[--defer-size:69rem] bg-leaf">
+        <div id="experience" className="section-shell section-overlap section-defer [--defer-size:201rem] lg:[--defer-size:128rem] bg-leaf">
           <Experience />
         </div>
 
@@ -38,7 +39,7 @@ export default function PageShell() {
           <Skills />
         </div>
 
-        <div id="projects" className="section-shell section-overlap section-defer [--defer-size:360rem] lg:[--defer-size:240rem] bg-paper">
+        <div id="projects" className="section-shell section-overlap section-defer [--defer-size:360rem] lg:[--defer-size:240rem] motion-safe:[--defer-size:460rem] motion-safe:lg:[--defer-size:325rem] bg-paper">
           <Projects />
         </div>
 

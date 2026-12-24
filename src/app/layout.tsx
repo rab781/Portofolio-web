@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import SkipLink from "@/components/SkipLink";
+import SmoothScroll from "@/components/SmoothScroll";
 import "./globals.css";
 
 // Self-hosted, so building and running the site never contacts Google Fonts (see
@@ -118,6 +119,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
         <SkipLink />
+        <SmoothScroll />
         {children}
       </body>
     </html>

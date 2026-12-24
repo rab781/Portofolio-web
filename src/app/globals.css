@@ -166,11 +166,16 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* Sections below the first screen are laid out and painted when they come near the viewport.
-   --defer-size is a rough height used until the real one is known. Browsers without
-   content-visibility simply ignore both lines. */
+   --defer-size is a rough height used until the real one is known. It includes the section's
+   vertical padding (.section-shell), which the browser adds by itself, so that is taken off here;
+   otherwise links to a section further down stop too far. Browsers without content-visibility
+   simply ignore this. */
 .section-defer {
+  --defer-pad: 12rem;
   content-visibility: auto;
-  contain-intrinsic-size: auto var(--defer-size, 60rem);
+  contain-intrinsic-size: auto calc(var(--defer-size, 60rem) - var(--defer-pad));
+
+  @variant lg { --defer-pad: 16rem; }
 }
 
 /* Hero motion, transform and opacity only, so nothing is hidden if it never runs.
@@ -305,11 +310,105 @@ h1, h2, h3, h4, h5, h6 {
       animation-range: entry 0% entry 12rem;
     }
 
+    /* Experience path (JourneyPath): each character pops up just before the path reaches it, then
+       its props, then the card with the text. Everything is settled well before mid-screen. */
+    .journey-stop { view-timeline: --stop; }
+    .journey-stop > svg {
+      animation: journey-pop linear both;
+      animation-timeline: --stop;
+      animation-range: entry 2rem entry 15rem;
+      transform-origin: 50% 90%;
+    }
+    .journey-extra {
+      animation: journey-pop linear both;
+      animation-timeline: --stop;
+      animation-range: entry 13rem entry 21rem;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .journey-extra ~ .journey-extra { animation-range: entry 16rem entry 24rem; }
+    .journey-card {
+      animation: journey-card linear both;
+      animation-timeline: view();
+      animation-range: entry 1rem entry 13rem;
+    }
+
     .nav-progress {
       animation: nav-progress linear both;
       animation-timeline: scroll(root block);
     }
   }
+}
+
+/* Pile of cards (CardPile): each card stops on screen and the next one slides over it, like files
+   dropped on top of each other. A covered card stays perfectly still; only the arriving one moves,
+   so there is never more than one card in motion.
+   - Two columns: every card stops one --step lower than the one before, so the top edges of the
+     covered files stay visible. A card arrives tilted and straightens before it lands.
+   - One column: a card fills the screen, so the covered files stick out at the bottom instead, each
+     one --drop lower. No animation here at all, which keeps phones smooth.
+   - --card-h, measured by CardPile, is the height of the tallest card. All cards take it, so the
+     card on top hides the ones below. A card taller than the screen stops when its bottom edge is
+     in view, so nothing in it is ever out of reach.
+   - Reduced motion, or no script, keeps the plain list. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .card-pile {
+    --step: 0rem;
+    --drop: 0.5rem;
+    --gap: 25svh; /* scroll distance a card has the screen to itself before the next one arrives */
+    --last: calc(var(--n) - 1);
+    --first-top: min(6rem, 100svh - var(--card-h, 999rem) - 1rem - var(--last) * (var(--step) + var(--drop)));
+    view-timeline: --pile;
+
+    @variant lg {
+      --step: 1.25rem;
+      --drop: 0rem;
+    }
+  }
+
+  .card-pile > li {
+    --under: calc(var(--last) - var(--i)); /* cards that will land on this one */
+    position: sticky;
+    top: calc(var(--first-top) + var(--i) * var(--step) + var(--under) * var(--drop));
+    min-height: var(--card-h, 0px);
+    /* Lets go of every card at the same moment, so the finished pile scrolls away as one */
+    margin-bottom: calc(var(--under) * (var(--step) - var(--drop)));
+  }
+  .card-pile > li + li { margin-top: var(--gap); }
+
+  @supports (animation-timeline: view()) {
+    @variant lg {
+      .card-pile > li {
+        /* From the moment the card enters the screen until it is about two thirds of the way up */
+        --enters: calc(var(--i) * (var(--card-h, 0px) + var(--gap)));
+        animation: card-arrive ease-out backwards;
+        animation-timeline: --pile;
+        animation-range: cover var(--enters) cover calc(var(--enters) + 55svh);
+      }
+      .card-pile > li:nth-child(odd) { --side: -1; }
+    }
+  }
+
+  /* A link reached by keyboard brings its card back to the front, so focus is never hidden */
+  .card-pile > li:has(:focus-visible) { z-index: 1; }
+}
+
+@keyframes card-arrive {
+  from { transform: translateY(12%) rotate(calc(var(--side, 1) * 4deg)); }
+}
+
+/* Pops: quick growth, a small overshoot, then rest */
+@keyframes journey-pop {
+  0% { opacity: 0; transform: scale(0.3) rotate(-8deg); }
+  40% { opacity: 1; }
+  70% { transform: scale(1.08) rotate(2deg); }
+  100% { transform: none; }
+}
+@keyframes journey-card {
+  0% { opacity: 0; transform: translateY(3rem) scale(0.88); }
+  50% { opacity: 1; }
+  75% { transform: translateY(-0.4rem) scale(1.02); }
+  100% { transform: none; }
 }
 
 @keyframes reveal-up { from { opacity: 0; transform: translateY(var(--reveal-y, 2.5rem)); } }
