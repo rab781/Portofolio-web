@@ -313,7 +313,7 @@ h1, h2, h3, h4, h5, h6 {
     /* Experience path (JourneyPath): each character pops up just before the path reaches it, then
        its props, then the card with the text. Everything is settled well before mid-screen. */
     .journey-stop { view-timeline: --stop; }
-    .journey-stop > svg {
+    .journey-stop > * {
       animation: journey-pop linear both;
       animation-timeline: --stop;
       animation-range: entry 2rem entry 15rem;
